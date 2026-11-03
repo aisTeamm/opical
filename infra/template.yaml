@@ -1,0 +1,124 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: OpicAL — API Lambda + 분석 Lambda + S3 + SQS (PRD D2, D5, D6)
+
+# 초기 골격. 아래 TODO는 infra 이슈로 나눠 추가한다.
+#  - TODO(infra/기정): Aurora Serverless v2 (PostgreSQL 16, MinCapacity 0 = 자동 일시 중지, EnableHttpEndpoint=true)
+#  - TODO(infra/다은): 프론트 S3 버킷 + CloudFront (기본 → S3, /api/* → HttpApi)  ← PRD D4 같은 도메인
+#  - TODO: Secrets Manager (JWT_SECRET, OPENAI_API_KEY, AZURE_SPEECH_KEY)
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, prod]
+    Default: dev
+  AuroraClusterArn:
+    Type: String
+    Default: ""
+  AuroraSecretArn:
+    Type: String
+    Default: ""
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 512
+    Timeout: 29          # Aurora 재개 지연(약 15초) 대비 (PRD D5)
+    Environment:
+      Variables:
+        ENV: !Ref Stage
+        DATABASE_URL: postgresql+auroradataapi://:@/opical
+        AURORA_CLUSTER_ARN: !Ref AuroraClusterArn
+        AURORA_SECRET_ARN: !Ref AuroraSecretArn
+        S3_AUDIO_BUCKET: !Ref AudioBucket
+        SQS_ANALYSIS_QUEUE_URL: !Ref AnalysisQueue
+        COOKIE_SECURE: "true"
+
+Resources:
+  AudioBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub opical-audio-${Stage}-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [PUT, GET]
+            AllowedOrigins: ["*"]   # TODO: CloudFront 도메인으로 제한
+            AllowedHeaders: ["*"]
+            MaxAge: 3000
+
+  AnalysisDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub opical-analysis-dlq-${Stage}
+      MessageRetentionPeriod: 1209600
+
+  AnalysisQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub opical-analysis-${Stage}
+      VisibilityTimeout: 480          # ≥ WorkerFunction Timeout × 1.5 (API.md §10)
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt AnalysisDLQ.Arn
+        maxReceiveCount: 3
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref Stage
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: app.main.handler
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref AudioBucket }
+        - SQSSendMessagePolicy: { QueueName: !GetAtt AnalysisQueue.QueueName }
+        - Statement:
+            - Effect: Allow
+              Action: [rds-data:ExecuteStatement, rds-data:BatchExecuteStatement,
+                       rds-data:BeginTransaction, rds-data:CommitTransaction,
+                       rds-data:RollbackTransaction, secretsmanager:GetSecretValue]
+              Resource: "*"   # TODO: 클러스터·시크릿 ARN으로 제한
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/{proxy+}
+            Method: ANY
+
+  WorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      MemorySize: 2048
+      Timeout: 300
+      Policies:
+        - S3ReadPolicy: { BucketName: !Ref AudioBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [rds-data:*, secretsmanager:GetSecretValue]
+              Resource: "*"   # TODO: 제한
+      Events:
+        Sqs:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt AnalysisQueue.Arn
+            BatchSize: 1
+            FunctionResponseTypes: [ReportBatchItemFailures]
+    Metadata:
+      DockerContext: ../backend
+      Dockerfile: worker/Dockerfile
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}
+  AudioBucketName:
+    Value: !Ref AudioBucket

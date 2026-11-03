@@ -1,0 +1,42 @@
+name: backend-ci
+on:
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+  push:
+    branches: [develop, main]
+    paths: ["backend/**"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: opical
+          POSTGRES_PASSWORD: opical
+          POSTGRES_DB: opical
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U opical" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://opical:opical@localhost:5432/opical
+      JWT_SECRET: ci-only-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      - name: alembic upgrade (마이그레이션 검증)
+        run: uv run alembic upgrade head
+      - name: openapi.json 최신 여부 (프론트 타입 원천)
+        run: |
+          uv run python -m app.export_openapi
+          git diff --exit-code openapi.json || (echo "::error::openapi.json이 최신이 아닙니다. 'uv run python -m app.export_openapi' 후 커밋하세요." && exit 1)

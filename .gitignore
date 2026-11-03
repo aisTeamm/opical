@@ -1,0 +1,31 @@
+# 비밀 값 — 절대 커밋 금지 (CLAUDE.md 절대 규칙 1)
+.env
+.env.*
+!.env.example
+
+# OS / 편집기
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# AWS SAM
+.aws-sam/
+samconfig.local.toml
+
+# 로컬 녹음·테스트 산출물
+*.wav
+*.webm
+!backend/tests/fixtures/**
