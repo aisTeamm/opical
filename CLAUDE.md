@@ -1,0 +1,68 @@
+# 오픽알 (OPIc 말하기 연습 웹앱)
+
+OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고, 연습한 날마다 둥지에 알이 하나 놓인다. 30개가 모이면 한 판이 찬다.
+프론트와 백엔드는 다은이 혼자 만들고, AI 분석 서버는 팀원이 별도로 만든다 (이 레포에 없음).
+
+## 기준 문서 (레포 밖)
+
+- `오픽알 프론트·백엔드 개발 계획.md`: 스택, DB, API, 개발 순서
+- `opical_AI_연동_명세.md`: AI 서버와의 약속. 요청·콜백·결과 JSON·문항 CSV 양식. **이 명세를 먼저 고친 뒤 코드를 바꾼다**
+- `opical_app_sage.html`: 화면 디자인 기준 (세이지 테마, 18개 화면)
+- 코드 주석에 나오는 `docs/PRD.md`, `API.md`, `SCHEMA.md`, `UI_SPEC.md`는 옛 설계 문서이고 레포에 없다. 따르지 않는다.
+
+## 현재 목표: 1차 발표 시연 (2026-11-11 경)
+
+노트북 브라우저 화면으로 시연만 한다 (실사용자 없음). 시연 계정 이름은 '픽알'이다 (시연 초기화 스크립트가 `users.name`을 덮어쓴다).
+
+**실제로 동작해야 하는 것**
+1. 카카오 로그인 → 홈 (온보딩 없음, 목표 등급 같은 값은 기본값)
+2. 오늘의 연습: 질문 듣기 → WAV 녹음 → S3 업로드 → 분석받기
+3. 분석 대기 (2초마다 상태 조회) → 결과 화면 (요약, 고칠 점, 밑줄 팝업, 자세히 보기)
+4. 홈으로 돌아오면 알 놓기 연출, 다이얼 (판 30칸)
+
+**보는 화면만 (미리 넣은 데이터)**: 기록, 모의고사 결과, MY, 스터디
+
+**이번에 하지 않는 것**: 온보딩·배경 설문, 모의고사 실제 진행, 스터디 기능, 하루 3번 제한, 문항 추천 규칙 (순서대로 다음 문항), 시간대 처리 (Asia/Seoul 고정), 60초 실패 처리와 다시 분석하기, 내 공간 단계 계산, 배포, 정리 작업, S3 수명 주기 규칙
+
+## 스택
+
+- 프론트 `frontend/`: React 18 + Vite + TypeScript, Tailwind v4, TanStack Query, zustand, react-router 7, MSW
+- 백엔드 `backend/`: FastAPI, SQLAlchemy 2.0 + Alembic, Neon PostgreSQL (psycopg), boto3 (S3), httpx, uv
+- 실행 환경: 전부 로컬. Vite가 `/api`를 `localhost:8000`으로 넘겨 주므로 같은 출처다 (CORS 설정 없음)
+- AI 콜백을 받을 때만 백엔드에 임시 터널을 쓴다. 콜백 주소는 백엔드 환경 변수에서 꺼내 요청의 `callback_url`에 담아 보내므로, 주소가 바뀌면 `.env`만 고친다
+
+## 확정한 규칙
+
+- **알은 제출 시점에 준다** (S3 업로드 완료 후 `POST /attempts/{id}/submit`). AI 결과를 기다리지 않는다. `eggs (user_id, local_date)`에 고유 제약을 걸고 `ON CONFLICT DO NOTHING`으로 넣는다. 제출한 뒤에는 "그만하기"가 없다. 분석 대기 화면에서 뒤로 가면 "홈에서 기다리기"와 같게 동작한다.
+- `text_only` 결과도 알을 준다.
+- **녹음은 WAV, 16kHz, 모노**로 고정한다 (MediaRecorder 기본 형식 사용 금지). 최대 3:00 자동 종료, 10초 미만이면 안내만 하고 막지 않는다.
+- S3 경로는 `recordings/{user_id}/{attempt_id}.wav`이고, `attempt_id`는 AI의 `request_id`로 쓴다.
+- **AI 결과 JSON은 백엔드에서 모양을 바꾸지 않고** 그대로 저장(`jsonb`)하고 그대로 프론트에 준다.
+- 콜백은 비밀 헤더 확인 → attempt 조회 → 이미 `done`/`canceled`면 무시 순서로 처리한다.
+- attempt 상태 값: `uploading` → `analyzing` → `done` / `failed` / `canceled`
+- 문항 데이터는 AI 명세 8장의 CSV 양식을 기준으로 한다. 유형은 한국어 7개(자기소개, 묘사, 루틴, 경험, 롤플레이, 돌발, 비교), 묶음은 `set_id`·`set_order`, 주제 이름은 짧은 이름(카페, 영화, …)을 쓴다. 문항 id는 바꾸지 않는다.
+- 질문 음성은 시드할 때 TTS로 mp3를 미리 만든다 (브라우저 `speechSynthesis` 사용 안 함).
+- MVP 테이블: `users`, `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
+- 화면 문구는 한국어 해요체로 쓰고, 죄책감을 주는 표현("못했어요", "부족해요")은 쓰지 않는다.
+
+## 명령어
+
+```bash
+# 백엔드 (backend/)
+cp .env.example .env                 # DATABASE_URL(Neon), JWT_SECRET, AWS 키 채우기
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
+uv run ruff check . && uv run ruff format --check . && uv run pytest
+uv run alembic revision --autogenerate -m "..." && uv run alembic upgrade head
+uv run python -m app.export_openapi  # API를 바꾸면 실행 → 프론트에서 npm run gen:api
+
+# 프론트 (frontend/)
+npm ci
+npm run dev                          # http://localhost:5173
+npm run lint && npm run typecheck && npm run test
+```
+
+## 작업 방식
+
+- 브랜치: `develop`에서 `feature/*`로 따서 작업한다. `main`은 PR로만 합친다.
+- 비밀 값(.env, 키)은 절대 커밋하지 않는다.
