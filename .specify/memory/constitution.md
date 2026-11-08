@@ -1,13 +1,12 @@
 <!--
 Sync Impact Report
-- Version change: (template) → 1.0.0
-- Modified principles: 템플릿 자리표시자 5개 → 원칙 7개로 신규 정의
-  I. 결정적 등급 판정 / II. 문법 오류 등급 제외 / III. STT 원본 재사용 /
-  IV. 상태 계약 고정 / V. 설정 기반 순수 지표 / VI. 이식 가능한 구조 / VII. 비밀 키 격리
-- Added sections: 기술 제약, 개발 흐름과 품질 게이트, Governance
+- Version change: 1.0.0 → 1.1.0 (MINOR: 원칙 IV 재정의·확장, VI에 server/ 추가)
+- Modified principles: IV. 상태 계약 고정 → IV. 데이터 계약 고정 (ai_schemas.py 기준, done/failed)
+  VI. 이식 가능한 구조 — server/ 어댑터 항목 추가
+- Added sections: 없음
 - Removed sections: 없음
-- Templates: plan/spec/tasks 템플릿은 런타임에 이 문서를 읽으므로 수정하지 않음 (✅ 확인)
-- Deferred TODOs: 없음
+- Templates: 수정 불필요 (✅)
+- Deferred TODOs: 배포 형태(HTTP AI 서버 vs opical SQS 워커) 팀 결정
 -->
 
 # OpicAL AI 파트 (ai_part) Constitution
@@ -37,14 +36,16 @@ Sync Impact Report
 
 근거: STT 호출은 비용·지연이 가장 크고, 지표·규칙 변경 시 재계산만 하면 된다.
 
-### IV. 상태 계약 고정
+### IV. 데이터 계약 고정
 
-- 분석 상태 값은 `pending_upload`, `queued`, `processing`, `succeeded`, `partial`, `failed`
-  6개만 사용한다.
-- Azure STT가 실패하면 `whisper-1` 예비 STT로 처리하고 상태는 `partial`(발음 점수 없음)이다.
-- LLM 피드백만 실패한 경우에도 등급·지표가 있으면 `partial`로 결과를 돌려준다.
+- 백엔드와 주고받는 모든 데이터는 공용 계약 `ai_schemas.py`(schema_version 1)를 따른다.
+  이 파일은 백엔드와 같은 원본을 유지하며 ai_part에서 단독으로 수정하지 MUST NOT
+  (변경은 백엔드와 합의 후 양쪽 동시 반영).
+- AI 결과 상태는 계약의 `done`/`failed` 두 값, 오류 코드는 계약의 `ErrorCode` 8종만 쓴다.
+  화면·DB용 작업 상태(`pending_upload`~`failed` 6개)는 백엔드 소관이다.
+- Azure STT가 실패하면 `whisper-1` 예비 STT로 처리하고 `done`(발음 평가 없음)으로 보낸다.
 
-근거: 프론트·API·DB가 같은 상태 값을 공유한다 (opical `core/enums.py` JobStatus).
+근거: 계약이 어긋나면 백엔드 콜백 검증에서 결과가 버려진다.
 
 ### V. 설정 기반 순수 지표
 
@@ -62,7 +63,8 @@ Sync Impact Report
   (`worker/`, `core/`, `tests/`).
 - 검증된 코드는 같은 경로로 복사해 opical `AI` 브랜치에 커밋한다.
 - `scripts/`, `samples/`, `demo/`는 시연·검증 전용이며 이식 대상이 아니다.
-  이식 대상 코드는 이 폴더들을 import 하지 MUST NOT.
+  `server/`는 HTTP AI 서버 어댑터로, 배포 형태(HTTP 서버 / opical SQS 워커)는 팀 결정을 따른다.
+  분석 코어(`worker/`, `core/`)는 이 폴더들을 import 하지 MUST NOT.
 - 의존성 버전 범위는 `opical/backend/pyproject.toml`과 맞춘다.
 
 근거: 이식할 때 수정이 생기면 검증한 코드와 운영 코드가 달라진다.
@@ -97,4 +99,4 @@ Sync Impact Report
   (원칙 삭제·재정의 MAJOR, 원칙 추가·확장 MINOR, 문구 수정 PATCH).
 - `/speckit-plan`의 Constitution Check와 `/speckit-analyze`에서 원칙 준수를 확인한다.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-11-08
+**Version**: 1.1.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-11-08

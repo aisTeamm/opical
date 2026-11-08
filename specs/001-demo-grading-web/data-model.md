@@ -1,105 +1,110 @@
-# Data Model: 말하기 평가 시연 데모 웹
+# Data Model: 말하기 평가 AI 서버 + 시연 데모 웹
 
-**Feature**: [spec.md](./spec.md) | **Date**: 2026-11-08
+**Feature**: [spec.md](./spec.md) | **Date**: 2026-11-08 (rev 2)
 
-저장소는 없다. 아래는 메모리 안 객체와 API 응답(JSON) 형태다. 응답 전체 스키마는
-[contracts/api.md](./contracts/api.md) 참고.
+저장소는 없다. **외부 계약 모델은 모두 `ai_schemas.py`(schema_version 1)를 그대로 쓴다** — 이 파일은
+백엔드와 공유하는 원본이므로 수정하지 않는다. 아래는 계약 필드를 채우는 규칙과 내부 전용 모델이다.
 
-## DemoQuestion (시연 질문)
+## 1. 계약 모델 채우는 규칙 (`ai_schemas.py`)
 
-| 필드 | 타입 | 규칙 |
+### Transcript / Word
+
+| 계약 필드 | 채우는 규칙 |
+|---|---|
+| `Transcript.text` | Azure: 세그먼트 Display 연결 / whisper: 응답 text |
+| `Word.word` | 인식 단어 |
+| `Word.start`, `Word.end` | 내부 ms ÷ 1000, 소수 3자리 (초) |
+| `Word.accuracy` | Azure 단어 정확도(0~100), whisper면 None |
+
+내부 처리는 기존 `worker/metrics/types.Word`(ms 정수)를 쓰고, 계약 변환은 마지막에 한 번만 한다.
+
+### Metrics (계약 지표)
+
+| 필드 | 계산 | 설정 |
 |---|---|---|
-| id | str | `q1`~`q5`, 고유 |
-| type | QuestionType | `self_intro`, `description`, `past_experience`, `roleplay_ask`, `comparison` — 5개가 서로 다름 |
-| text | str | 영어 질문 문장 |
+| `duration_sec` | 첫 단어 start ~ 마지막 단어 end (초, 소수 2자리) | |
+| `word_count` | 인식된 전체 단어 수 (필러 포함) | |
+| `wpm` | 필러 제외 단어 수 ÷ (duration_sec/60), 소수 2자리. duration 0이면 0 | `filler_words` |
+| `pause_ratio` | (duration_sec − Σ단어 길이) ÷ duration_sec, [0,1]로 자름. duration 0이면 0 | |
+| `long_pause_count` | 연속 단어 공백 ≥ `long_pause_sec` 횟수 | `long_pause_sec = 2.0` |
+| `filler_count` | 단어(소문자·구두점 제거)가 `filler_words`에 있는 개수 | `filler_words = [um, uh, er, ah, erm, hmm]` |
 
-출처: `demo/questions.json` (고정 5개, 런타임 변경 없음).
+### Pronunciation
 
-## Word (단어 시각) — 기존 `worker/metrics/types.py`
+`accuracy`, `fluency`, `prosody` = Azure 세그먼트 점수의 단어 수 가중 평균(소수 1자리). whisper면 객체 전체 None.
 
-| 필드 | 타입 | 규칙 |
-|---|---|---|
-| w | str | 인식된 단어 |
-| start_ms / end_ms | int | `0 <= start_ms <= end_ms` |
-| accuracy | float \| None | 0~100, 예비 STT면 None |
+### Evaluation
 
-## Transcript (받아쓰기 결과)
+| 필드 | 출처 |
+|---|---|
+| `estimated_level` | **규칙 등급**(§2.2). 언어 모델 아님 |
+| `scores.{fluency,grammar,vocabulary,task_completion}` | 언어 모델 (1~5 정수) |
+| `summary`, `strengths`, `weaknesses` | 언어 모델 (한국어) |
 
-| 필드 | 타입 | 규칙 |
-|---|---|---|
-| text | str | 표시용 전체 텍스트 |
-| words | list[Word] | 시작 시각 오름차순 |
-| engine | SttEngine | `azure` \| `whisper` |
-| azure_raw | list[dict] \| None | Azure 원본 세그먼트. 샘플 JSON에만 보존, 웹 응답에는 넣지 않음 |
+### Correction / ModelAnswer
 
-## PronunciationScores (발음 평가) — engine이 `azure`일 때만
+- `Correction` 0~3개: 언어 모델. `category ∈ {grammar, vocabulary, expression}`, `explanation` 한국어.
+- `ModelAnswer.level`: 코드가 정함 — `context.target_level`이 있으면 그것, 없으면 `estimated_level`의
+  한 단계 위(최대 `AL`). `ModelAnswer.text`: 언어 모델이 그 수준으로 작성한 영어 답안.
 
-| 필드 | 타입 | 규칙 |
-|---|---|---|
-| accuracy, fluency, prosody, overall | float | 0~100, 소수 1자리. 세그먼트별 단어 수 가중 평균 |
-
-## SpeechMetrics (말하기 지표)
-
-| 필드 | 타입 | 계산 |
-|---|---|---|
-| duration_sec | float | 첫 단어 start ~ 마지막 단어 end |
-| wpm | float | 필러 제외 단어 수 ÷ (duration_sec/60) |
-| filler_per_min | float | 필러 수 ÷ (duration_sec/60) |
-| hesitation_count | int | 연속 단어 공백 ≥ `hesitation_gap_sec`(3.0) 횟수 |
-| mattr | float | 창 크기 `mattr_window`(25) 이동 평균 TTR. 단어 수 < 창이면 전체 TTR |
-
-검증: duration_sec가 0이면 wpm·filler_per_min = 0.
-
-## GradePrediction (예상 등급)
-
-| 필드 | 타입 | 규칙 |
-|---|---|---|
-| grade | str | `IM1`,`IM2`,`IM3`,`IH`,`AL` 또는 `below_IM1` |
-| predictor | str | `rule_v1` |
-| evidence | list[GradeEvidence] | 판정된 등급(미달이면 IM1)의 기준별 충족 여부 |
-
-GradeEvidence: `metric`(wpm 등), `actual`(float\|None), `threshold`(float), `op`(`min`\|`max`),
-`passed`(bool\|None — None이면 판정 불가로 비율 계산에서 제외).
-
-## LanguageFeedback (언어 평가) — 계약: [feedback.schema.json](./contracts/feedback.schema.json)
-
-| 필드 | 타입 | 규칙 |
-|---|---|---|
-| scores | {task, organization, vocabulary, grammar} | 각 1~5 정수, 등급 미반영 참고 점수 |
-| strengths | list[str] | 2~3개, 한국어 |
-| improvements | list[str] | 2~3개, 한국어 |
-| corrections | list[{original, corrected, reason}] | 0~3개, original/corrected는 영어 |
-| next_practice | str | 1개, 한국어 |
-
-## AnalysisResult (분석 결과)
-
-| 필드 | 타입 | 규칙 |
-|---|---|---|
-| status | JobStatus | `succeeded` \| `partial` \| `failed` (웹 데모는 이 3개만 사용) |
-| question_id | str | |
-| transcript | Transcript \| None | failed면 None 가능 |
-| pronunciation | PronunciationScores \| None | whisper면 None |
-| metrics | SpeechMetrics \| None | |
-| grade | GradePrediction \| None | |
-| feedback | LanguageFeedback \| None | LLM 실패 시 None |
-| partial_reasons | list[str] | `stt_fallback`, `llm_failed` |
-| failure_reason | str \| None | `too_short`, `silent`, `stt_failed`, `timeout`, `invalid_audio` |
-| is_sample | bool | 샘플 결과면 true |
-| timings_ms | dict[str,int] | 단계별 소요 시간 (로그·리허설용) |
-
-### 상태 결정 규칙
+### CallbackPayload 상태 규칙
 
 ```
-STT 둘 다 실패 / 무음 / 10초 미만 / 시간 초과 → failed
-그 외:
-  partial_reasons = []
-  engine == whisper → + stt_fallback
-  feedback 없음     → + llm_failed
-  status = partial if partial_reasons else succeeded
+요청 음성 없음                 → failed AUDIO_NOT_FOUND   (retryable=false)
+디코딩·변환 실패               → failed UNSUPPORTED_FORMAT (false)
+Azure·whisper 모두 실패        → failed STT_FAILED        (true)
+인식 단어 0개                  → failed NO_SPEECH         (false)
+duration_sec < min_speech_sec  → failed AUDIO_TOO_SHORT   (false)
+언어 모델 실패·형식 위반       → failed LLM_FAILED        (true)
+전체 analysis_timeout_sec 초과 → failed TIMEOUT           (true)
+그 밖의 예외                   → failed INTERNAL          (true)
+그 외                          → done (whisper 사용 시 pronunciation=None)
 ```
 
-## 분석 단계 (SSE stage 이벤트 순서)
+`AnalyzeError.message`에는 키·음성·받아쓴 텍스트를 넣지 않는다.
+`ProcessingMeta.stt_provider ∈ {"azure", "whisper", None}`, `llm_model` = 설정의 모델명(호출했을 때만).
 
-`convert` → `stt` → `metrics` → `grade` → `llm` → (`result` | `error`)
+## 2. 내부 모델 (계약 밖, 결과에 싣지 않음)
 
-각 단계는 같은 입력이면 같은 결과(멱등). `llm`을 제외한 단계는 결정적이다.
+### 2.1 GradeFeatures — 등급 규칙 입력
+
+| 필드 | 계산 | 설정 |
+|---|---|---|
+| wpm | 계약 `wpm`과 같음 | |
+| filler_per_min | filler_count ÷ (duration_sec/60) | |
+| hesitation_count | 공백 ≥ `hesitation_gap_sec` 횟수 | `hesitation_gap_sec = 3.0` (opical) |
+| mattr | 창 `mattr_window`(25) 이동 평균 TTR, 단어 수 < 창이면 전체 TTR. 필러 제외, 소문자 | `mattr_window = 25` |
+| fluency | `Pronunciation.fluency` 또는 None | |
+| duration_sec | 계약과 같음 | |
+
+### 2.2 GradePrediction
+
+| 필드 | 규칙 |
+|---|---|
+| level | `OpicLevel` 중 `IM1`~`AL`, 미달이면 `IL` |
+| predictor | `"rule_v1"` |
+| evidence | 판정된 등급(미달이면 IM1) 기준별 `{metric, actual, threshold, op, passed}`; `passed=None`은 판정 불가로 비율 계산에서 제외 |
+
+알고리즘: `grade_rules.yaml`의 등급을 높은 순(AL→IM1)으로 보며, 판정 가능한 기준 중 충족 비율 ≥
+`pass_ratio`(0.7)인 첫 등급. evidence는 데모 화면과 CLI에서만 쓴다.
+
+### 2.3 LlmEvaluation — 언어 모델 구조화 출력
+
+[contracts/llm_output.schema.json](./contracts/llm_output.schema.json). 등급 필드는 의도적으로 없다.
+`scores`, `summary`, `strengths`(1~3), `weaknesses`(1~3), `corrections`(0~3), `model_answer`(영어 문자열).
+
+## 3. 데모 전용
+
+### DemoQuestion — `demo/questions.json`
+
+계약 `Question`과 같은 형태 `{id, text, type}`. `q1`~`q5`, type은
+`self_intro`, `description`, `past_experience`, `roleplay_ask`, `comparison`.
+
+### DemoSample — `demo/samples/<id>.json` + `<id>.wav`
+
+`{id, label, question_id, payload: CallbackPayload, grade_evidence, azure_raw}`.
+웹 응답에서는 `azure_raw`를 뺀다. `azure_raw`는 STT 없이 재계산(`--from-raw`)할 때 쓴다.
+
+### 분석 단계 (데모 SSE stage 순서)
+
+`convert` → `stt` → `metrics` → `llm` → `result`

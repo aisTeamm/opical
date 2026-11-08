@@ -1,94 +1,64 @@
-# API Contract: 데모 서버
+# API Contract: AI 서버 + 데모
 
-Base URL: `http://localhost:8000` (로컬 시연 전용, 인증 없음). 필드 정의는 [data-model.md](../data-model.md).
-외부 서비스 키는 어떤 응답에도 포함되지 않는다 (FR-017).
+모델 정의는 `ai_schemas.py`(schema_version 1), 채우는 규칙은 [data-model.md](../data-model.md).
+외부 서비스 키·콜백 토큰은 어떤 응답에도 포함되지 않는다 (FR-017).
 
-## GET /api/questions
+## A. AI 서버 (백엔드 → AI)
 
-시연 질문 5개.
+### POST /ai/analyze
 
-```json
-200 [{ "id": "q1", "type": "self_intro", "text": "Let's start the interview. Tell me a little about yourself." }]
-```
+- Body: `AnalyzeRequest`
+- `202` → `AnalyzeAccepted` (`{"job_id": "...", "accepted": true}`)
+- 같은 `(job_id, attempt)`가 진행 중이면 다시 분석하지 않고 `202` 같은 응답 (멱등)
+- 본문 검증 실패 → `422` (FastAPI 기본)
 
-## GET /api/samples
+처리: 백그라운드에서 S3(`audio.bucket`, `audio.key`)를 임시 파일로 받음 → 분석 → 콜백 → 임시 파일 삭제.
 
-샘플 목록 (결과 본문 제외).
+### 콜백: POST {callback_url}
 
-```json
-200 [{ "id": "sample_ih", "label": "강한 답변", "question_id": "q3", "grade": "IH" }]
-```
+- Body: `CallbackPayload` (`done` + `result` 또는 `failed` + `error`, `meta` 필수)
+- Header: `X-AI-Callback-Token: <Settings.callback_token>` (설정이 비어 있으면 생략)
+- 2xx가 아니거나 연결 실패 → 1s, 2s, 4s 간격으로 최대 3번 재시도. 그래도 실패하면 로그만 남김
+  (job_id·attempt·상태 코드만, 본문 없음)
 
-## GET /api/samples/{id}
+### GET /health
 
-```
-200 AnalysisResult (is_sample=true, azure_raw 제외)
-404 { "detail": "sample not found" }
-```
+`200 {"status": "ok"}`
 
-## GET /samples/{id}.wav
+## B. 데모 (브라우저 → 데모 서버, 시연 전용)
 
-샘플 음성 (정적 파일).
+같은 프로세스에서 `/demo` 아래로 제공한다. 정적 화면: `GET /` → `demo/static/index.html`.
 
-## POST /api/analyze
+### GET /demo/api/questions
 
-`multipart/form-data`
+`200` `Question[]` (5개)
 
-| 필드 | 필수 | 규칙 |
-|---|---|---|
-| question_id | O | `q1`~`q5` |
-| audio | O | wav, m4a, mp3, webm / 최대 20MB |
+### GET /demo/api/samples
 
-요청 검증 실패는 스트림 전에 일반 응답으로 돌려준다.
+`200 [{ "id": "sample_ih", "label": "강한 답변", "question_id": "q3", "level": "IH" }]`
 
-```
-400 { "detail": "unsupported_format" | "file_too_large" | "unknown_question" }
-```
+### GET /demo/api/samples/{id}
 
-검증 통과 시 `200 Content-Type: text/event-stream`. 이벤트 형식:
+`200 { "sample": true, "payload": CallbackPayload, "grade_evidence": [...] }` / `404`
+
+### GET /demo/samples/{id}.wav
+
+샘플 음성.
+
+### POST /demo/api/analyze
+
+`multipart/form-data`: `question_id`(q1~q5), `audio`(webm, mp4, m4a, wav / 최대 20MB)
+
+- 검증 실패 → `400 {"detail": "unsupported_format" | "file_too_large" | "unknown_question"}`
+- 통과 → `200 text/event-stream`
 
 ```
 event: stage
-data: {"stage": "convert"}
-
-event: stage
-data: {"stage": "stt"}
-
-event: stage
-data: {"stage": "metrics"}
-
-event: stage
-data: {"stage": "grade"}
-
-event: stage
-data: {"stage": "llm"}
+data: {"stage": "convert"}        # 이어서 stt, metrics, llm
 
 event: result
-data: <AnalysisResult JSON>
+data: {"sample": false, "payload": <CallbackPayload>, "grade_evidence": [...]}
 ```
 
-- `failed`도 `result` 이벤트로 보낸다 (`status: "failed"`, `failure_reason` 포함).
-- 예상하지 못한 서버 오류만 `event: error`, `data: {"message": "..."}`로 보내고 스트림을 닫는다.
-  메시지에 키·음성·텍스트 내용을 넣지 않는다.
-- 전체 분석은 `Settings.analysis_timeout_sec`(60초)를 넘기면 `failed`/`timeout`.
-
-### AnalysisResult 예 (partial: LLM 실패)
-
-```json
-{
-  "status": "partial",
-  "question_id": "q3",
-  "transcript": { "text": "Last summer I went to Jeju...", "engine": "azure",
-                  "words": [{ "w": "last", "start_ms": 320, "end_ms": 610, "accuracy": 96.0 }] },
-  "pronunciation": { "accuracy": 88.2, "fluency": 74.5, "prosody": 70.1, "overall": 78.9 },
-  "metrics": { "duration_sec": 62.4, "wpm": 104.3, "filler_per_min": 2.9,
-               "hesitation_count": 1, "mattr": 0.69 },
-  "grade": { "grade": "IM3", "predictor": "rule_v1",
-             "evidence": [{ "metric": "wpm", "actual": 104.3, "threshold": 100, "op": "min", "passed": true }] },
-  "feedback": null,
-  "partial_reasons": ["llm_failed"],
-  "failure_reason": null,
-  "is_sample": false,
-  "timings_ms": { "convert": 40, "stt": 9800, "metrics": 2, "grade": 1, "llm": 15000 }
-}
-```
+- 실패도 `result` 이벤트의 `payload.status = "failed"`로 보낸다.
+- 데모 요청의 `context`는 고정값 `{self_level: 3}`, `job_id`는 `demo-<uuid>`.
