@@ -13,14 +13,12 @@ class Settings(BaseSettings):
     # Neon PostgreSQL 연결 주소 (sslmode=require 포함)
     database_url: str = "postgresql+psycopg://opical:opical@localhost:5432/opical"
 
-    # 인증 (PRD D4, API.md §1-1)
+    # 인증: 카카오 로그인 후 우리 JWT만 쓴다 (refresh 없음, 만료되면 다시 로그인)
     jwt_secret: str = "change-me-in-.env"
-    jwt_access_ttl_sec: int = 1800
-    refresh_ttl_sec: int = 14 * 24 * 3600
-    refresh_cookie_name: str = "opical_rt"
-    cookie_secure: bool = False
-    login_max_failures: int = 5
-    login_lock_sec: int = 15 * 60
+    jwt_ttl_sec: int = 7 * 24 * 3600
+    kakao_rest_api_key: str = ""
+    kakao_client_secret: str = ""
+    kakao_redirect_uri: str = "http://localhost:5173/auth/kakao"
 
     # AWS S3 (녹음 저장, AI 서버가 같은 버킷에서 읽음)
     aws_region: str = "ap-northeast-2"

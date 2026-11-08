@@ -5,9 +5,7 @@ import { RequireAuth } from '@/app/RequireAuth'
 
 // 화면 경로는 docs/UI_SPEC.md §1 표와 1:1
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
-const SignupPage = lazy(() => import('@/pages/SignupPage'))
-const OnboardingPage = lazy(() => import('@/pages/OnboardingPage'))
-const SurveyPage = lazy(() => import('@/pages/SurveyPage'))
+const KakaoCallbackPage = lazy(() => import('@/pages/KakaoCallbackPage'))
 const HomePage = lazy(() => import('@/pages/HomePage'))
 const MockReadyPage = lazy(() => import('@/pages/MockReadyPage'))
 const MockExamPage = lazy(() => import('@/pages/MockExamPage'))
@@ -26,12 +24,10 @@ const s = (node: ReactNode) => <Suspense fallback={null}>{node}</Suspense>
 
 export const router = createBrowserRouter([
   { path: '/login', element: s(<LoginPage />) },
-  { path: '/signup', element: s(<SignupPage />) },
+  { path: '/auth/kakao', element: s(<KakaoCallbackPage />) }, // 카카오 Redirect URI
   {
     element: <RequireAuth />,
     children: [
-      { path: '/onboarding', element: s(<OnboardingPage />) },
-      { path: '/survey', element: s(<SurveyPage />) },
       // 몰입 모드: 내비게이션 없음 (UI_SPEC §0-1)
       { path: '/mock/:sessionId', element: s(<MockExamPage />) },
       {

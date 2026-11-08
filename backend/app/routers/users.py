@@ -1,18 +1,11 @@
-"""docs/API.md §1 — /users/me."""
-
 from fastapi import APIRouter
 
-from app.errors import not_implemented
-from core.schemas.auth import UserMe, UserUpdateRequest
+from app.deps import CurrentUser
+from core.schemas.auth import UserMe
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(tags=["me"])
 
 
 @router.get("/me", response_model=UserMe)
-def get_me() -> UserMe:
-    raise not_implemented("GET /users/me")
-
-
-@router.patch("/me", response_model=UserMe)
-def update_me(body: UserUpdateRequest) -> UserMe:
-    raise not_implemented("PATCH /users/me")
+def get_me(user: CurrentUser) -> UserMe:
+    return UserMe(id=user.id, name=user.name)

@@ -1,44 +1,64 @@
-// authStore (UI_SPEC §3): access token은 메모리에만. 저장소(localStorage 등) 사용 금지.
+// authStore: 우리 JWT를 localStorage에 두고, 앱을 열 때 GET /me로 로그인 상태를 복구한다.
 import { create } from 'zustand'
-import type { UserMe } from '@/api/types'
-import { configureHttp, refreshAccessToken, request } from '@/lib/http'
+import type { AuthResponse, UserMe } from '@/api/types'
+import { configureHttp, request } from '@/lib/http'
+
+const TOKEN_KEY = 'opical_token'
+
+// 저장소가 막힌 브라우저에서도 이번 탭 동안은 로그인이 유지되도록 메모리에도 둔다
+let token: string | null = null
+try {
+  token = localStorage.getItem(TOKEN_KEY)
+} catch {
+  // 무시
+}
+
+function saveToken(value: string | null): void {
+  token = value
+  try {
+    if (value) localStorage.setItem(TOKEN_KEY, value)
+    else localStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // 무시
+  }
+}
 
 type AuthStatus = 'restoring' | 'authenticated' | 'guest'
 
 interface AuthState {
   status: AuthStatus
-  accessToken: string | null
   user: UserMe | null
-  setSession: (accessToken: string, user: UserMe) => void
-  clear: () => void
-  /** 앱 시작·새로고침 시 refresh 쿠키로 로그인 상태 복구 */
+  login: (res: AuthResponse) => void
+  logout: () => void
   restore: () => Promise<void>
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   status: 'restoring',
-  accessToken: null,
   user: null,
-  setSession: (accessToken, user) => set({ status: 'authenticated', accessToken, user }),
-  clear: () => set({ status: 'guest', accessToken: null, user: null }),
+  login: (res) => {
+    saveToken(res.access_token)
+    set({ status: 'authenticated', user: res.user })
+  },
+  logout: () => {
+    saveToken(null)
+    set({ status: 'guest', user: null })
+  },
   restore: async () => {
     if (get().status === 'authenticated') return
-    const token = await refreshAccessToken()
     if (!token) {
-      get().clear()
+      set({ status: 'guest' })
       return
     }
     try {
-      const user = await request<UserMe>('/users/me')
-      get().setSession(token, user)
+      set({ status: 'authenticated', user: await request<UserMe>('/me') })
     } catch {
-      get().clear()
+      get().logout()
     }
   },
 }))
 
 configureHttp({
-  getAccessToken: () => useAuthStore.getState().accessToken,
-  setAccessToken: (token) => useAuthStore.setState({ accessToken: token }),
-  onAuthFailure: () => useAuthStore.getState().clear(),
+  getToken: () => token,
+  onAuthFailure: () => useAuthStore.getState().logout(),
 })

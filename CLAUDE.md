@@ -26,7 +26,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 
 ## 스택
 
-- 프론트 `frontend/`: React 18 + Vite + TypeScript, Tailwind v4, TanStack Query, zustand, react-router 7, MSW
+- 프론트 `frontend/`: React 18 + Vite + TypeScript, Tailwind v4, TanStack Query, zustand, react-router 7
 - 백엔드 `backend/`: FastAPI, SQLAlchemy 2.0 + Alembic, Neon PostgreSQL (psycopg), boto3 (S3), httpx, uv
 - 실행 환경: 전부 로컬. Vite가 `/api`를 `localhost:8000`으로 넘겨 주므로 같은 출처다 (CORS 설정 없음)
 - AI 콜백을 받을 때만 백엔드에 임시 터널을 쓴다. 콜백 주소는 백엔드 환경 변수에서 꺼내 요청의 `callback_url`에 담아 보내므로, 주소가 바뀌면 `.env`만 고친다
@@ -42,6 +42,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - attempt 상태 값: `uploading` → `analyzing` → `done` / `failed` / `canceled`
 - 문항 데이터는 AI 명세 8장의 CSV 양식을 기준으로 한다. 유형은 한국어 7개(자기소개, 묘사, 루틴, 경험, 롤플레이, 돌발, 비교), 묶음은 `set_id`·`set_order`, 주제 이름은 짧은 이름(카페, 영화, …)을 쓴다. 문항 id는 바꾸지 않는다.
 - 질문 음성은 시드할 때 TTS로 mp3를 미리 만든다 (브라우저 `speechSynthesis` 사용 안 함).
+- 로그인: 프론트 → `GET /auth/kakao/start`(카카오로 이동) → 프론트 `/auth/kakao?code=` → `POST /auth/kakao` → 우리 JWT(7일, refresh 없음)를 localStorage에 둔다. 카카오 토큰은 저장하지 않는다. 다시 로그인해도 `users.name`은 덮어쓰지 않는다.
 - MVP 테이블: `users`, `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
 - 화면 문구는 한국어 해요체로 쓰고, 죄책감을 주는 표현("못했어요", "부족해요")은 쓰지 않는다.
 

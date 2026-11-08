@@ -21,7 +21,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/signup": {
+    "/api/v1/auth/kakao": {
         parameters: {
             query?: never;
             header?: never;
@@ -30,66 +30,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Signup */
-        post: operations["signup_api_v1_auth_signup_post"];
+        /** Kakao Login */
+        post: operations["kakao_login_api_v1_auth_kakao_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Login */
-        post: operations["login_api_v1_auth_login_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Refresh */
-        post: operations["refresh_api_v1_auth_refresh_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Logout */
-        post: operations["logout_api_v1_auth_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me": {
+    "/api/v1/me": {
         parameters: {
             query?: never;
             header?: never;
@@ -97,14 +46,13 @@ export interface paths {
             cookie?: never;
         };
         /** Get Me */
-        get: operations["get_me_api_v1_users_me_get"];
+        get: operations["get_me_api_v1_me_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Me */
-        patch: operations["update_me_api_v1_users_me_patch"];
+        patch?: never;
         trace?: never;
     };
 }
@@ -123,7 +71,9 @@ export interface components {
             token_type: "Bearer";
             /** Expires In */
             expires_in: number;
-            user: components["schemas"]["UserSummary"];
+            user: components["schemas"]["UserMe"];
+            /** Is New */
+            is_new: boolean;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -143,11 +93,6 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
-        /**
-         * Grade
-         * @enum {string}
-         */
-        Grade: "NL" | "NM" | "NH" | "IL" | "IM1" | "IM2" | "IM3" | "IH" | "AL";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -160,98 +105,17 @@ export interface components {
             /** Env */
             env: string;
         };
-        /** LoginRequest */
-        LoginRequest: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Password */
-            password: string;
-        };
-        /** SignupConsents */
-        SignupConsents: {
-            /** Terms */
-            terms: boolean;
-            /** Privacy */
-            privacy: boolean;
-            /** Azure Transfer */
-            azure_transfer: boolean;
-            /** Openai Transfer */
-            openai_transfer: boolean;
-            /**
-             * Research
-             * @default false
-             */
-            research: boolean;
-        };
-        /** SignupRequest */
-        SignupRequest: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Password */
-            password: string;
-            /** Nickname */
-            nickname: string;
-            consents: components["schemas"]["SignupConsents"];
-            /** Consent Version */
-            consent_version: string;
-        };
-        /** TokenResponse */
-        TokenResponse: {
-            /** Access Token */
-            access_token: string;
-            /**
-             * Token Type
-             * @default Bearer
-             * @constant
-             */
-            token_type: "Bearer";
-            /** Expires In */
-            expires_in: number;
+        /** KakaoLoginRequest */
+        KakaoLoginRequest: {
+            /** Code */
+            code: string;
         };
         /** UserMe */
         UserMe: {
             /** Id */
-            id: string;
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Nickname */
-            nickname: string;
-            target_grade: components["schemas"]["Grade"] | null;
-            /** Exam Date */
-            exam_date: string | null;
-            /** Onboarding Completed */
-            onboarding_completed: boolean;
-            /** Survey Completed */
-            survey_completed: boolean;
-        };
-        /** UserSummary */
-        UserSummary: {
-            /** Id */
-            id: string;
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Nickname */
-            nickname: string;
-        };
-        /** UserUpdateRequest */
-        UserUpdateRequest: {
-            /** Nickname */
-            nickname?: string | null;
-            target_grade?: components["schemas"]["Grade"] | null;
-            /** Exam Date */
-            exam_date?: string | null;
+            id: number;
+            /** Name */
+            name: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -313,7 +177,7 @@ export interface operations {
             };
         };
     };
-    signup_api_v1_auth_signup_post: {
+    kakao_login_api_v1_auth_kakao_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -322,58 +186,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SignupRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    login_api_v1_auth_login_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
+                "application/json": components["schemas"]["KakaoLoginRequest"];
             };
         };
         responses: {
@@ -415,130 +228,16 @@ export interface operations {
             };
         };
     };
-    refresh_api_v1_auth_refresh_post: {
+    get_me_api_v1_me_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TokenResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    logout_api_v1_auth_logout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_me_api_v1_users_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserMe"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    update_me_api_v1_users_me_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserUpdateRequest"];
-            };
-        };
         responses: {
             /** @description Successful Response */
             200: {

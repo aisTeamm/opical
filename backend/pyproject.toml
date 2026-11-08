@@ -7,12 +7,10 @@ dependencies = [
   "fastapi>=0.162",
   "uvicorn[standard]>=0.35",
   "pydantic-settings>=2.16",
-  "email-validator>=2.3",
   "sqlalchemy>=2.0.40,<2.1",
   "alembic>=1.16",
   "psycopg[binary]>=3.2",
   "pyjwt>=2.10",
-  "argon2-cffi>=25.1",
   "boto3>=1.40",
   "httpx>=0.28",  # 카카오 API, AI 서버 호출
 ]

@@ -46,79 +46,18 @@
         }
       }
     },
-    "/api/v1/auth/signup": {
+    "/api/v1/auth/kakao": {
       "post": {
         "tags": [
           "auth"
         ],
-        "summary": "Signup",
-        "operationId": "signup_api_v1_auth_signup_post",
+        "summary": "Kakao Login",
+        "operationId": "kakao_login_api_v1_auth_kakao_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SignupRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/login": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Login",
-        "operationId": "login_api_v1_auth_login_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
+                "$ref": "#/components/schemas/KakaoLoginRequest"
               }
             }
           },
@@ -168,137 +107,31 @@
         }
       }
     },
-    "/api/v1/auth/refresh": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Refresh",
-        "operationId": "refresh_api_v1_auth_refresh_post",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TokenResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/logout": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Logout",
-        "operationId": "logout_api_v1_auth_logout_post",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/users/me": {
+    "/api/v1/me": {
       "get": {
         "tags": [
-          "users"
+          "me"
         ],
         "summary": "Get Me",
-        "operationId": "get_me_api_v1_users_me_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserMe"
+        "operationId": "get_me_api_v1_me_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
                 }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
+              ],
+              "title": "Authorization"
             }
           }
-        }
-      },
-      "patch": {
-        "tags": [
-          "users"
         ],
-        "summary": "Update Me",
-        "operationId": "update_me_api_v1_users_me_patch",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserUpdateRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -311,24 +144,24 @@
             }
           },
           "400": {
-            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Bad Request"
           },
           "401": {
-            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Unauthorized"
           },
           "422": {
             "description": "Validation Error",
@@ -363,14 +196,19 @@
             "title": "Expires In"
           },
           "user": {
-            "$ref": "#/components/schemas/UserSummary"
+            "$ref": "#/components/schemas/UserMe"
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New"
           }
         },
         "type": "object",
         "required": [
           "access_token",
           "expires_in",
-          "user"
+          "user",
+          "is_new"
         ],
         "title": "AuthResponse"
       },
@@ -417,21 +255,6 @@
         "title": "ErrorResponse",
         "description": "docs/API.md §0-1 공통 에러 형식."
       },
-      "Grade": {
-        "type": "string",
-        "enum": [
-          "NL",
-          "NM",
-          "NH",
-          "IL",
-          "IM1",
-          "IM2",
-          "IM3",
-          "IH",
-          "AL"
-        ],
-        "title": "Grade"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -463,241 +286,36 @@
         ],
         "title": "HealthResponse"
       },
-      "LoginRequest": {
+      "KakaoLoginRequest": {
         "properties": {
-          "email": {
+          "code": {
             "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "password": {
-            "type": "string",
-            "title": "Password"
+            "title": "Code"
           }
         },
         "type": "object",
         "required": [
-          "email",
-          "password"
+          "code"
         ],
-        "title": "LoginRequest"
-      },
-      "SignupConsents": {
-        "properties": {
-          "terms": {
-            "type": "boolean",
-            "title": "Terms"
-          },
-          "privacy": {
-            "type": "boolean",
-            "title": "Privacy"
-          },
-          "azure_transfer": {
-            "type": "boolean",
-            "title": "Azure Transfer"
-          },
-          "openai_transfer": {
-            "type": "boolean",
-            "title": "Openai Transfer"
-          },
-          "research": {
-            "type": "boolean",
-            "title": "Research",
-            "default": false
-          }
-        },
-        "type": "object",
-        "required": [
-          "terms",
-          "privacy",
-          "azure_transfer",
-          "openai_transfer"
-        ],
-        "title": "SignupConsents"
-      },
-      "SignupRequest": {
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 8,
-            "title": "Password"
-          },
-          "nickname": {
-            "type": "string",
-            "maxLength": 12,
-            "minLength": 2,
-            "title": "Nickname"
-          },
-          "consents": {
-            "$ref": "#/components/schemas/SignupConsents"
-          },
-          "consent_version": {
-            "type": "string",
-            "title": "Consent Version"
-          }
-        },
-        "type": "object",
-        "required": [
-          "email",
-          "password",
-          "nickname",
-          "consents",
-          "consent_version"
-        ],
-        "title": "SignupRequest"
-      },
-      "TokenResponse": {
-        "properties": {
-          "access_token": {
-            "type": "string",
-            "title": "Access Token"
-          },
-          "token_type": {
-            "type": "string",
-            "const": "Bearer",
-            "title": "Token Type",
-            "default": "Bearer"
-          },
-          "expires_in": {
-            "type": "integer",
-            "title": "Expires In"
-          }
-        },
-        "type": "object",
-        "required": [
-          "access_token",
-          "expires_in"
-        ],
-        "title": "TokenResponse"
+        "title": "KakaoLoginRequest"
       },
       "UserMe": {
         "properties": {
           "id": {
-            "type": "string",
+            "type": "integer",
             "title": "Id"
           },
-          "email": {
+          "name": {
             "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "nickname": {
-            "type": "string",
-            "title": "Nickname"
-          },
-          "target_grade": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Grade"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "exam_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Exam Date"
-          },
-          "onboarding_completed": {
-            "type": "boolean",
-            "title": "Onboarding Completed"
-          },
-          "survey_completed": {
-            "type": "boolean",
-            "title": "Survey Completed"
+            "title": "Name"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "email",
-          "nickname",
-          "target_grade",
-          "exam_date",
-          "onboarding_completed",
-          "survey_completed"
+          "name"
         ],
         "title": "UserMe"
-      },
-      "UserSummary": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "nickname": {
-            "type": "string",
-            "title": "Nickname"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "email",
-          "nickname"
-        ],
-        "title": "UserSummary"
-      },
-      "UserUpdateRequest": {
-        "properties": {
-          "nickname": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 12,
-                "minLength": 2
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Nickname"
-          },
-          "target_grade": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Grade"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "exam_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Exam Date"
-          }
-        },
-        "type": "object",
-        "title": "UserUpdateRequest"
       },
       "ValidationError": {
         "properties": {
