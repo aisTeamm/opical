@@ -1,0 +1,10 @@
+id,type,topic,difficulty,text,set_id,set_order,audio_file,active
+desc_cafe_01,묘사,카페,2,Tell me about a café you often go to. What does it look like?,combo_cafe,1,desc_cafe_01.m4a,1
+rout_cafe_01,루틴,카페,2,What do you usually do when you go to a café? Tell me about your routine.,combo_cafe,2,rout_cafe_01.m4a,1
+exp_cafe_01,경험,카페,2,Tell me about a memorable experience you had at a café.,combo_cafe,3,exp_cafe_01.m4a,1
+desc_travel_01,묘사,국내 여행,2,Tell me about a place you like to travel to. What is it like?,combo_travel,1,desc_travel_01.m4a,1
+exp_travel_01,경험,국내 여행,2,Tell me about a memorable trip you took. What happened?,combo_travel,2,exp_travel_01.m4a,1
+cmp_travel_01,비교,국내 여행,3,How is traveling today different from traveling in the past?,combo_travel,3,cmp_travel_01.m4a,1
+desc_gym_01,묘사,헬스,2,Tell me about the gym or place where you exercise.,combo_gym,1,desc_gym_01.m4a,1
+rout_gym_01,루틴,헬스,2,Tell me about your exercise routine. When do you work out?,combo_gym,2,rout_gym_01.m4a,1
+exp_gym_01,경험,헬스,2,Have you ever had a problem while exercising? Tell me what happened.,combo_gym,3,exp_gym_01.m4a,1

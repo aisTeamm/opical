@@ -22,6 +22,8 @@ class Settings(BaseSettings):
 
     # AWS S3 (녹음 저장, AI 서버가 같은 버킷에서 읽음)
     aws_region: str = "ap-northeast-2"
+    aws_access_key_id: str = ""
+    aws_secret_access_key: str = ""
     s3_audio_bucket: str = "opical-audio"
     upload_url_ttl_sec: int = 300
     playback_url_ttl_sec: int = 3600

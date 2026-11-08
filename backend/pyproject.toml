@@ -27,6 +27,8 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# AI 팀원과 같은 파일을 복사해 쓰는 계약 파일이라 손대지 않는다
+extend-exclude = ["core/schemas/ai.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]

@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 
 from app.errors import register_error_handlers
-from app.routers import auth, health, users
+from app.routers import attempts, auth, health, practice, users
 from core.schemas.common import ErrorResponse
 
 API_PREFIX = "/api/v1"
@@ -19,7 +19,7 @@ def create_app() -> FastAPI:
         responses={400: {"model": ErrorResponse}, 401: {"model": ErrorResponse}},
     )
     register_error_handlers(app)
-    for r in (health.router, auth.router, users.router):
+    for r in (health.router, auth.router, users.router, practice.router, attempts.router):
         app.include_router(r, prefix=API_PREFIX)
     return app
 

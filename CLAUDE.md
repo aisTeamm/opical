@@ -6,7 +6,8 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 ## 기준 문서 (레포 밖)
 
 - `오픽알 프론트·백엔드 개발 계획.md`: 스택, DB, API, 개발 순서
-- `opical_AI_연동_명세.md`: AI 서버와의 약속. 요청·콜백·결과 JSON·문항 CSV 양식. **이 명세를 먼저 고친 뒤 코드를 바꾼다**
+- **AI 계약은 [backend/core/schemas/ai.py](backend/core/schemas/ai.py)**: AI 팀원이 준 `ai_schemas.py` 원본 그대로다. 수정하지 않고(ruff에서도 제외), 바뀌면 팀원 파일로 통째로 교체한다.
+- `opical_AI_연동_명세.md`: 흐름, 예외 처리, 문항 CSV 양식(8장)만 참고한다. 요청·결과 JSON 모양은 위 계약 파일이 우선이다.
 - `opical_app_sage.html`: 화면 디자인 기준 (세이지 테마, 18개 화면)
 - 코드 주석에 나오는 `docs/PRD.md`, `API.md`, `SCHEMA.md`, `UI_SPEC.md`는 옛 설계 문서이고 레포에 없다. 따르지 않는다.
 
@@ -36,12 +37,14 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - **알은 제출 시점에 준다** (S3 업로드 완료 후 `POST /attempts/{id}/submit`). AI 결과를 기다리지 않는다. `eggs (user_id, local_date)`에 고유 제약을 걸고 `ON CONFLICT DO NOTHING`으로 넣는다. 제출한 뒤에는 "그만하기"가 없다. 분석 대기 화면에서 뒤로 가면 "홈에서 기다리기"와 같게 동작한다.
 - `text_only` 결과도 알을 준다.
 - **녹음은 WAV, 16kHz, 모노**로 고정한다 (MediaRecorder 기본 형식 사용 금지). 최대 3:00 자동 종료, 10초 미만이면 안내만 하고 막지 않는다.
-- S3 경로는 `recordings/{user_id}/{attempt_id}.wav`이고, `attempt_id`는 AI의 `request_id`로 쓴다.
-- **AI 결과 JSON은 백엔드에서 모양을 바꾸지 않고** 그대로 저장(`jsonb`)하고 그대로 프론트에 준다.
-- 콜백은 비밀 헤더 확인 → attempt 조회 → 이미 `done`/`canceled`면 무시 순서로 처리한다.
+- S3 경로는 `recordings/{user_id}/{attempt_id}.wav`이고, `attempt_id`(`att_...`)를 AI 요청의 `job_id`로, `attempts.attempt_no`를 `attempt`로 보낸다.
+- **AI 결과(`AnalyzeResult`)는 백엔드에서 모양을 바꾸지 않고** 그대로 저장(`jsonb`)하고 그대로 프론트에 준다.
+- 콜백(`CallbackPayload`, status `done`/`failed`)은 비밀 헤더 확인 → attempt 조회 → 이미 `done`/`canceled`면 무시 순서로 처리한다. 진행 단계 콜백은 없으므로 분석 대기 화면의 단계 표시는 시간에 맞춰 넘긴다.
+- AI 계약에 맞추는 규칙: `context.self_level`은 온보딩이 없으므로 4를 보낸다. 우리 한국어 유형을 AI의 `QuestionType`으로 바꿔 보낸다(돌발 처리는 아직 미정). "좋아요/보통/연습 필요" 등급은 지표 숫자로 우리가 계산한다. 문항마다 오는 `estimated_level`은 저장만 하고 화면에 보여 주지 않는다.
 - attempt 상태 값: `uploading` → `analyzing` → `done` / `failed` / `canceled`
 - 문항 데이터는 AI 명세 8장의 CSV 양식을 기준으로 한다. 유형은 한국어 7개(자기소개, 묘사, 루틴, 경험, 롤플레이, 돌발, 비교), 묶음은 `set_id`·`set_order`, 주제 이름은 짧은 이름(카페, 영화, …)을 쓴다. 문항 id는 바꾸지 않는다.
-- 질문 음성은 시드할 때 TTS로 mp3를 미리 만든다 (브라우저 `speechSynthesis` 사용 안 함).
+- 질문 음성은 시드할 때 TTS로 미리 만들어 `frontend/public/audio/questions/`에 두고, CSV의 `audio_file`에 파일 이름을 적는다. 파일이 없는 문항은 임시로 브라우저 `speechSynthesis`로 읽는다.
+- 오늘의 연습 문항은 문항 은행을 순서대로 돌린다 (사용자의 today attempt 개수 기준).
 - 로그인: 프론트 → `GET /auth/kakao/start`(카카오로 이동) → 프론트 `/auth/kakao?code=` → `POST /auth/kakao` → 우리 JWT(7일, refresh 없음)를 localStorage에 둔다. 카카오 토큰은 저장하지 않는다. 다시 로그인해도 `users.name`은 덮어쓰지 않는다.
 - MVP 테이블: `users`, `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
 - 화면 문구는 한국어 해요체로 쓰고, 죄책감을 주는 표현("못했어요", "부족해요")은 쓰지 않는다.
@@ -56,6 +59,7 @@ uv run uvicorn app.main:app --reload --port 8000
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 uv run alembic revision --autogenerate -m "..." && uv run alembic upgrade head
 uv run python -m app.export_openapi  # API를 바꾸면 실행 → 프론트에서 npm run gen:api
+uv run python -m app.seed            # seed/questions.csv → questions (같은 id면 덮어씀)
 
 # 프론트 (frontend/)
 npm ci

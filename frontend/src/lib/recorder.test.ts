@@ -1,24 +1,21 @@
-import { detectTechnicalFailure, pickMimeType } from '@/lib/recorder'
+import { encodeWav } from '@/lib/recorder'
 
-describe('pickMimeType', () => {
-  it('Chrome은 webm/opus', () => {
-    expect(pickMimeType((t) => t.startsWith('audio/webm'))).toBe('audio/webm;codecs=opus')
-  })
-  it('Safari는 mp4', () => {
-    expect(pickMimeType((t) => t === 'audio/mp4')).toBe('audio/mp4')
-  })
-  it('지원 형식이 없으면 null', () => {
-    expect(pickMimeType(() => false)).toBeNull()
-  })
-})
+describe('encodeWav', () => {
+  it('16kHz 모노 16bit WAV 헤더와 샘플을 쓴다', async () => {
+    const blob = encodeWav(new Float32Array([0, 1, -1, 2]), 16_000)
+    const v = new DataView(await blob.arrayBuffer())
+    const tag = (at: number) => String.fromCharCode(...new Uint8Array(v.buffer, at, 4))
 
-describe('detectTechnicalFailure (PRD D8)', () => {
-  it('정상 녹음은 재녹음 불가', () => {
-    expect(detectTechnicalFailure(60_000, 0.4)).toBeNull()
-  })
-  it('3초 미만 / 무음 / 마이크 오류는 기술 실패', () => {
-    expect(detectTechnicalFailure(2_000, 0.4)).toBe('too_short')
-    expect(detectTechnicalFailure(60_000, 0.001)).toBe('silent')
-    expect(detectTechnicalFailure(60_000, 0.4, true)).toBe('mic_error')
+    expect(blob.type).toBe('audio/wav')
+    expect(blob.size).toBe(44 + 4 * 2)
+    expect(tag(0)).toBe('RIFF')
+    expect(tag(8)).toBe('WAVE')
+    expect(v.getUint16(22, true)).toBe(1) // 모노
+    expect(v.getUint32(24, true)).toBe(16_000)
+    expect(v.getUint16(34, true)).toBe(16)
+    expect(v.getUint32(40, true)).toBe(8)
+    expect(v.getInt16(46, true)).toBe(0x7fff)
+    expect(v.getInt16(48, true)).toBe(-0x8000)
+    expect(v.getInt16(50, true)).toBe(0x7fff) // 범위를 넘으면 잘라낸다
   })
 })

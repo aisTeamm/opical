@@ -1,0 +1,27 @@
+from datetime import date
+from typing import Any
+
+from sqlalchemy import Date, ForeignKey, String
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from core.models.base import Base, TimestampMixin
+
+
+class Attempt(TimestampMixin, Base):
+    """문항 한 번 푼 기록. id는 AI 요청의 job_id로 쓴다."""
+
+    __tablename__ = "attempts"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    mode: Mapped[str] = mapped_column(String(10))  # today | type | retry
+    question_id: Mapped[str] = mapped_column(ForeignKey("questions.id"))
+    attempt_no: Mapped[int] = mapped_column(default=1)  # 같은 문항 몇 번째 시도인지 (AI attempt)
+    s3_key: Mapped[str] = mapped_column(String(200))
+    duration_sec: Mapped[float | None]
+    # uploading → analyzing → done / failed / canceled
+    status: Mapped[str] = mapped_column(String(12), default="uploading")
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # AI 결과 JSON 그대로
+    # 사용자 timezone 기준 날짜. 만들 때 정한다 (밤 11시 59분에 시작하면 그날의 알)
+    local_date: Mapped[date] = mapped_column(Date)

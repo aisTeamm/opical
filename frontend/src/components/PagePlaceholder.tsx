@@ -9,7 +9,7 @@ export function PagePlaceholder({ id, title }: Props) {
     <section className="space-y-2">
       <p className="text-sm font-medium text-brand-700">{id}</p>
       <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="text-gray-500">docs/UI_SPEC.md의 {id} 명세를 보고 구현하세요.</p>
+      <p className="text-gray-500">아직 만들지 않은 화면이에요</p>
     </section>
   )
 }
