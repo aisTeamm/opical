@@ -42,11 +42,21 @@ class Settings(BaseSettings):
     azure_speech_key: str | None = None
     azure_speech_region: str = "koreacentral"
     azure_speech_language: str = "en-US"
+    openai_feedback_model: str = "gpt-5-mini"
+    openai_stt_model: str = "whisper-1"
+
+    # AI 서버 (ai_schemas.py 계약)
+    callback_token: str | None = None  # 콜백 X-AI-Callback-Token 헤더
+    analysis_timeout_sec: float = 60
+    llm_timeout_sec: float = 25
 
     # 지표 기준값 — 하드코딩 금지 (backend/CLAUDE.md)
     hesitation_gap_sec: float = 3.0
     mattr_window: int = 25
     filler_like_gap_sec: float = 0.3
+    long_pause_sec: float = 2.0  # 계약 Metrics.long_pause_count 기준
+    filler_words: list[str] = ["um", "uh", "er", "ah", "erm", "hmm"]
+    min_speech_sec: float = 10.0
 
 
 @lru_cache

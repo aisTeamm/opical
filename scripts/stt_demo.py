@@ -23,7 +23,8 @@ def to_wav(src: Path) -> Path:
         raise SystemExit("wav가 아닌 파일은 ffmpeg가 필요합니다")
     dst = Path(tempfile.mkdtemp()) / f"{src.stem}.wav"
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-ac", "1", "-ar", "16000", str(dst)],
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
+         "-ac", "1", "-ar", "16000", str(dst)],
         check=True,
     )
     return dst

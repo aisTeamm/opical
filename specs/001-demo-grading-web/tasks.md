@@ -26,12 +26,12 @@ description: "Task list for 001-demo-grading-web"
 
 **Purpose**: 의존성·도구 준비, 외부 서비스 위험 실측(스파이크)
 
-- [ ] T001 `pyproject.toml` dependencies에 `pyyaml>=6.0`, `fastapi>=0.162`, `uvicorn[standard]>=0.35`, `httpx>=0.28`, `boto3>=1.40`, `python-multipart>=0.0.20` 추가, dev에 `httpx>=0.28` 유지 후 `uv sync`
-- [ ] T002 [P] 빈 패키지 생성: `core/grading/__init__.py`, `worker/llm/__init__.py`, `worker/llm/prompts/`, `server/__init__.py`, `demo/__init__.py`, `demo/static/`, `demo/samples/`
-- [ ] T003 [P] ffmpeg 설치(`winget install Gyan.FFmpeg`) 후 `README.md` 실행 절차에 ffmpeg·서버 실행 명령 추가
-- [ ] T004 스파이크 R3: `.env`에 Azure 키 입력 후 `uv run python -m scripts.stt_demo samples/sample_en.wav`로 koreacentral 발음 평가·운율 점수 수신 확인, 결과를 `specs/001-demo-grading-web/research.md` R3에 기록
-- [ ] T005 스파이크 R4: "um/uh"가 들어간 실제 녹음으로 Azure 단어 목록에 필러가 남는지 확인, 안 남으면 `SpeechServiceResponse_PostProcessingOption` 설정 시험, 결과를 `research.md` R4에 기록
-- [ ] T006 스파이크 R6: `OPENAI_API_KEY`로 `gpt-5-mini`(또는 사용 가능한 경량 모델) 호출과 `contracts/llm_output.schema.json` strict 구조화 출력이 받아들여지는지 확인, 결과를 `research.md` R6에 기록
+- [X] T001 `pyproject.toml` dependencies에 `pyyaml>=6.0`, `fastapi>=0.162`, `uvicorn[standard]>=0.35`, `httpx>=0.28`, `boto3>=1.40`, `python-multipart>=0.0.20` 추가, dev에 `httpx>=0.28` 유지 후 `uv sync`
+- [X] T002 [P] 빈 패키지 생성: `core/grading/__init__.py`, `worker/llm/__init__.py`, `worker/llm/prompts/`, `server/__init__.py`, `demo/__init__.py`, `demo/static/`, `demo/samples/`
+- [X] T003 [P] ffmpeg 설치(`winget install Gyan.FFmpeg`) 후 `README.md` 실행 절차에 ffmpeg·서버 실행 명령 추가
+- [ ] T004 스파이크 R3: `.env`에 Azure 키 입력 후 `uv run python -m scripts.stt_demo samples/sample_en.wav`로 koreacentral 발음 평가·운율 점수 수신 확인, 결과를 `specs/001-demo-grading-web/research.md` R3에 기록 ⏸ 보류: API 키 필요
+- [ ] T005 스파이크 R4: "um/uh"가 들어간 실제 녹음으로 Azure 단어 목록에 필러가 남는지 확인, 안 남으면 `SpeechServiceResponse_PostProcessingOption` 설정 시험, 결과를 `research.md` R4에 기록 ⏸ 보류: API 키 + 필러 포함 실제 녹음 필요
+- [ ] T006 스파이크 R6: `OPENAI_API_KEY`로 `gpt-5-mini`(또는 사용 가능한 경량 모델) 호출과 `contracts/llm_output.schema.json` strict 구조화 출력이 받아들여지는지 확인, 결과를 `research.md` R6에 기록 ⏸ 보류: API 키 필요
 
 ---
 
@@ -41,16 +41,16 @@ description: "Task list for 001-demo-grading-web"
 
 **⚠️ CRITICAL**: 이 단계가 끝나야 사용자 스토리 작업을 시작한다
 
-- [ ] T007 `core/config.py`에 필드 추가: `long_pause_sec: float = 2.0`, `filler_words: list[str] = ["um","uh","er","ah","erm","hmm"]`, `min_speech_sec: float = 10.0`, `analysis_timeout_sec: float = 60`, `llm_timeout_sec: float = 25`, `openai_feedback_model: str = "gpt-5-mini"`, `openai_stt_model: str = "whisper-1"`, `callback_token: str | None = None`, `max_upload_bytes`(20MB) 유지 확인; `.env.example`에 대응 키 추가
-- [ ] T008 [P] opical `backend/core/grading/grade_rules.yaml`을 `core/grading/grade_rules.yaml`로 복사
-- [ ] T009 [P] 테스트 작성 `tests/test_metrics.py`: filler 개수(소문자·구두점 제거), MATTR(창 25, 단어 수<창이면 전체 TTR, 필러 제외), pause_ratio("(duration_sec − Σ단어 길이) ÷ duration_sec, [0,1]로 자름. duration 0이면 0"), long_pause_count(공백 ≥ 2.0초), 계약 `Metrics` 변환(초 단위·word_count 필러 포함), `GradeFeatures`(filler_per_min, hesitation 3.0초)
-- [ ] T010 [P] 테스트 작성 `tests/test_grading.py`: 등급 경계(AL·IH·IM3·IM2·IM1), 미달 시 `IL`, fluency None이면 해당 기준 제외 후 비율 계산(Clarification Q1), pass_ratio 0.7, evidence 내용
-- [ ] T011 [P] `worker/metrics/filler.py` — `count_fillers(words, fillers) -> int`, `is_filler(w, fillers)`
-- [ ] T012 [P] `worker/metrics/mattr.py` — `moving_average_ttr(tokens, window) -> float`
-- [ ] T013 [P] `worker/metrics/pause.py` — `speech_span_sec(words)`, `pause_ratio(words)`, `count_long_pauses(words, gap_sec)` (기존 `hesitation.count_hesitations` 재사용 가능)
-- [ ] T014 `worker/metrics/summary.py` — `contract_metrics(words, settings) -> ai_schemas.Metrics`, `grade_features(words, fluency, settings) -> GradeFeatures`(dataclass) (T011~T013 의존)
-- [ ] T015 `core/grading/predict.py` — `GradePrediction`(level: OpicLevel, predictor="rule_v1", evidence), `load_rules()`(yaml 캐시), `predict_level(features) -> GradePrediction`, `next_level(level) -> OpicLevel`(최대 AL) (T008 의존)
-- [ ] T016 `uv run pytest`로 T009·T010 통과 확인, `uv run ruff check .` 통과
+- [X] T007 `core/config.py`에 필드 추가: `long_pause_sec: float = 2.0`, `filler_words: list[str] = ["um","uh","er","ah","erm","hmm"]`, `min_speech_sec: float = 10.0`, `analysis_timeout_sec: float = 60`, `llm_timeout_sec: float = 25`, `openai_feedback_model: str = "gpt-5-mini"`, `openai_stt_model: str = "whisper-1"`, `callback_token: str | None = None`, `max_upload_bytes`(20MB) 유지 확인; `.env.example`에 대응 키 추가
+- [X] T008 [P] opical `backend/core/grading/grade_rules.yaml`을 `core/grading/grade_rules.yaml`로 복사
+- [X] T009 [P] 테스트 작성 `tests/test_metrics.py`: filler 개수(소문자·구두점 제거), MATTR(창 25, 단어 수<창이면 전체 TTR, 필러 제외), pause_ratio("(duration_sec − Σ단어 길이) ÷ duration_sec, [0,1]로 자름. duration 0이면 0"), long_pause_count(공백 ≥ 2.0초), 계약 `Metrics` 변환(초 단위·word_count 필러 포함), `GradeFeatures`(filler_per_min, hesitation 3.0초)
+- [X] T010 [P] 테스트 작성 `tests/test_grading.py`: 등급 경계(AL·IH·IM3·IM2·IM1), 미달 시 `IL`, fluency None이면 해당 기준 제외 후 비율 계산(Clarification Q1), pass_ratio 0.7, evidence 내용
+- [X] T011 [P] `worker/metrics/filler.py` — `count_fillers(words, fillers) -> int`, `is_filler(w, fillers)`
+- [X] T012 [P] `worker/metrics/mattr.py` — `moving_average_ttr(tokens, window) -> float`
+- [X] T013 [P] `worker/metrics/pause.py` — `speech_span_sec(words)`, `pause_ratio(words)`, `count_long_pauses(words, gap_sec)` (기존 `hesitation.count_hesitations` 재사용 가능)
+- [X] T014 `worker/metrics/summary.py` — `contract_metrics(words, settings) -> ai_schemas.Metrics`, `grade_features(words, fluency, settings) -> GradeFeatures`(dataclass) (T011~T013 의존)
+- [X] T015 `core/grading/predict.py` — `GradePrediction`(level: OpicLevel, predictor="rule_v1", evidence), `load_rules()`(yaml 캐시), `predict_level(features) -> GradePrediction`, `next_level(level) -> OpicLevel`(최대 AL) (T008 의존)
+- [X] T016 `uv run pytest`로 T009·T010 통과 확인, `uv run ruff check .` 통과
 
 **Checkpoint**: 지표·등급이 결정적으로 계산된다
 

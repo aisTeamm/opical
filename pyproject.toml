@@ -9,6 +9,12 @@ dependencies = [
   "azure-cognitiveservices-speech>=1.45",
   "openai>=2.0",
   "numpy>=2.0",
+  "pyyaml>=6.0",
+  "boto3>=1.40",
+  "httpx>=0.28",
+  "fastapi>=0.162",
+  "uvicorn[standard]>=0.35",
+  "python-multipart>=0.0.20",  # 데모 업로드 전용
 ]
 
 [dependency-groups]
@@ -23,6 +29,7 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["ai_schemas.py"]  # 백엔드 공용 계약 원본 — 수정 금지
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
