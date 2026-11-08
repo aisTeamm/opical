@@ -24,6 +24,7 @@ class SttResult:
     words: list[Word]
     scores: dict[str, float]  # 발음 평가 점수 (단어 수 가중 평균, 0~100)
     raw: list[dict[str, Any]]  # azure_raw — 재분석 시 그대로 재사용 (절대 규칙 6)
+    engine: str = "azure"  # azure | whisper (ProcessingMeta.stt_provider)
 
 
 def parse_segments(raw: list[dict[str, Any]]) -> SttResult:

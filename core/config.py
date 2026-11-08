@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     callback_token: str | None = None  # 콜백 X-AI-Callback-Token 헤더
     analysis_timeout_sec: float = 60
     llm_timeout_sec: float = 25
+    enable_demo: bool = True  # /demo 시연 화면 (배포 시 false)
 
     # 지표 기준값 — 하드코딩 금지 (backend/CLAUDE.md)
     hesitation_gap_sec: float = 3.0

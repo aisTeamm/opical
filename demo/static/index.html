@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpicAL 말하기 평가</title>
+  <link rel="stylesheet" href="/demo/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>OpicAL <span>AI 말하기 평가</span></h1>
+      <p class="sub">질문을 고르고 영어로 답하면, AI가 받아쓰고 점수를 매긴 뒤 예상 등급과 피드백을 보여줍니다.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="h-q">
+      <h2 id="h-q"><span class="step">1</span>질문 선택</h2>
+      <ol id="questions" class="questions"></ol>
+      <button id="btn-listen" class="ghost" disabled>🔊 질문 듣기</button>
+    </section>
+
+    <section class="panel" aria-labelledby="h-a">
+      <h2 id="h-a"><span class="step">2</span>답변</h2>
+      <div class="answer">
+        <div class="rec">
+          <button id="btn-rec" class="rec-btn" disabled aria-label="녹음 시작">●</button>
+          <div>
+            <div id="timer" class="timer">0:00</div>
+            <div id="rec-hint" class="hint">질문을 고르면 녹음할 수 있어요 (10초 ~ 3분)</div>
+          </div>
+        </div>
+        <div class="or">또는</div>
+        <label class="upload">
+          <input id="file" type="file" accept=".webm,.mp4,.m4a,.wav,audio/*" disabled>
+          <span>음성 파일 올리기</span>
+          <small>webm · mp4 · m4a · wav, 20MB 이하</small>
+        </label>
+      </div>
+      <audio id="preview" controls hidden></audio>
+      <div class="actions">
+        <button id="btn-analyze" class="primary" disabled>분석하기</button>
+        <span id="answer-msg" class="msg" role="status"></span>
+      </div>
+    </section>
+
+    <section class="panel samples" aria-labelledby="h-s">
+      <h2 id="h-s"><span class="step">★</span>샘플 결과 <small>네트워크 없이 바로 보기</small></h2>
+      <div id="samples" class="sample-list"><span class="hint">샘플이 아직 없어요.</span></div>
+    </section>
+
+    <section id="progress" class="panel progress" hidden aria-live="polite">
+      <ol>
+        <li data-stage="convert">음성 변환</li>
+        <li data-stage="stt">받아쓰기·발음 평가</li>
+        <li data-stage="metrics">지표·등급 계산</li>
+        <li data-stage="llm">AI 피드백 생성</li>
+      </ol>
+    </section>
+
+    <section id="error" class="panel error" hidden role="alert">
+      <h2>분석하지 못했어요</h2>
+      <p id="error-msg"></p>
+      <div class="actions">
+        <button id="btn-retry" class="primary" hidden>다시 시도</button>
+        <button id="btn-rerecord" class="ghost" hidden>다시 녹음</button>
+        <button id="btn-to-samples" class="ghost" hidden>샘플 결과 보기</button>
+      </div>
+    </section>
+
+    <section id="result" class="result" hidden aria-live="polite">
+      <div class="badges">
+        <span id="badge-sample" class="badge" hidden>샘플 결과</span>
+        <span id="badge-whisper" class="badge warn" hidden>발음 평가 없음 (예비 인식)</span>
+      </div>
+      <audio id="sample-audio" controls hidden></audio>
+
+      <div class="grid">
+        <article class="card level-card">
+          <h3>예상 등급</h3>
+          <div id="level" class="level">–</div>
+          <p class="hint">말하기 지표와 발음 유창성으로 규칙에 따라 계산 (<span id="predictor">rule_v1</span>)</p>
+          <ul id="evidence" class="evidence"></ul>
+        </article>
+
+        <article class="card">
+          <h3>발음 평가 <small>Azure · 0~100</small></h3>
+          <div id="pron" class="bars"></div>
+        </article>
+
+        <article class="card">
+          <h3>AI 언어 평가 <small>참고 점수 · 등급 미반영</small></h3>
+          <div id="scores" class="dots"></div>
+        </article>
+
+        <article class="card span2">
+          <h3>말하기 지표</h3>
+          <div id="metrics" class="tiles"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <h3>총평</h3>
+        <p id="summary" class="summary"></p>
+        <div class="two">
+          <div><h4>잘한 점</h4><ul id="strengths" class="plus"></ul></div>
+          <div><h4>고칠 점</h4><ul id="weaknesses" class="minus"></ul></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>받아쓴 답변</h3>
+        <p id="transcript" class="transcript"></p>
+      </article>
+
+      <article class="card" id="corrections-card">
+        <h3>교정 문장</h3>
+        <div id="corrections"></div>
+      </article>
+
+      <article class="card">
+        <h3>모범 답안 <span id="answer-level" class="chip"></span>
+          <button id="btn-model-listen" class="ghost small">🔊 듣기</button></h3>
+        <p id="model-answer" class="model-answer"></p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wrap foot">OpicAL AI 데모 · 결과는 저장되지 않습니다</footer>
+  <script src="/demo/static/app.js"></script>
+</body>
+</html>
