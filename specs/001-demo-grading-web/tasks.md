@@ -124,11 +124,11 @@ description: "Task list for 001-demo-grading-web"
 
 **Independent Test**: 가짜 S3·가짜 콜백으로 202 후 계약 검증 통과 콜백 수신
 
-- [ ] T041 [P] [US4] `tests/test_server.py`: 올바른 `AnalyzeRequest` → 202 `AnalyzeAccepted`; 진행 중인 같은 `(job_id, attempt)` → 분석 1회만; S3 키 없음 → 콜백 `failed/AUDIO_NOT_FOUND`; 콜백 5xx 두 번 후 성공 → 3번 호출; `callback_token` 설정 시 `X-AI-Callback-Token` 헤더; 콜백 본문 `CallbackPayload` 검증 통과 (S3·코어·HTTP 가짜)
-- [ ] T042 [P] [US4] `server/callback.py` — `send_callback(url, payload, token)`: httpx POST, 실패 시 1·2·4초 간격 최대 3회 재시도, 로그는 job_id·attempt·상태 코드만
-- [ ] T043 [US4] `server/jobs.py` — `JobRunner`: 진행 중 `(job_id, attempt)` 집합으로 중복 방지, 스레드 풀(최대 2), boto3로 S3 → 임시 파일(`aws_endpoint_url` 설정 시 LocalStack), `ensure_wav_16k_mono` → `analyze()` → `send_callback()`, `finally`에서 임시 파일 삭제; `NoSuchKey` → `AUDIO_NOT_FOUND` (T042 의존)
-- [ ] T044 [US4] `server/app.py`에 `POST /ai/analyze` 추가: `AnalyzeRequest` 검증 → `JobRunner.submit()` → 202 `AnalyzeAccepted` (T043 의존)
-- [ ] T045 [P] [US4] `scripts/fake_callback.py` — 받은 본문을 `CallbackPayload`로 검증해 출력하는 로컬 콜백 서버, `samples/request.json` 예시 요청 추가
+- [X] T041 [P] [US4] `tests/test_server.py`: 올바른 `AnalyzeRequest` → 202 `AnalyzeAccepted`; 진행 중인 같은 `(job_id, attempt)` → 분석 1회만; S3 키 없음 → 콜백 `failed/AUDIO_NOT_FOUND`; 콜백 5xx 두 번 후 성공 → 3번 호출; `callback_token` 설정 시 `X-AI-Callback-Token` 헤더; 콜백 본문 `CallbackPayload` 검증 통과 (S3·코어·HTTP 가짜)
+- [X] T042 [P] [US4] `server/callback.py` — `send_callback(url, payload, token)`: httpx POST, 실패 시 1·2·4초 간격 최대 3회 재시도, 로그는 job_id·attempt·상태 코드만
+- [X] T043 [US4] `server/jobs.py` — `JobRunner`: 진행 중 `(job_id, attempt)` 집합으로 중복 방지, 스레드 풀(최대 2), boto3로 S3 → 임시 파일(`aws_endpoint_url` 설정 시 LocalStack), `ensure_wav_16k_mono` → `analyze()` → `send_callback()`, `finally`에서 임시 파일 삭제; `NoSuchKey` → `AUDIO_NOT_FOUND` (T042 의존)
+- [X] T044 [US4] `server/app.py`에 `POST /ai/analyze` 추가: `AnalyzeRequest` 검증 → `JobRunner.submit()` → 202 `AnalyzeAccepted` (T043 의존)
+- [X] T045 [P] [US4] `scripts/fake_callback.py` — 받은 본문을 `CallbackPayload`로 검증해 출력하는 로컬 콜백 서버, `samples/request.json` 예시 요청 추가
 
 **Checkpoint**: 백엔드가 계약대로 붙을 수 있다
 
@@ -151,11 +151,11 @@ description: "Task list for 001-demo-grading-web"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T050 [P] `tests/test_external.py` — `@pytest.mark.external`: Azure 실제 인식(sample_en.wav), whisper 실제 인식, OpenAI 실제 평가 → 계약 검증 통과
-- [ ] T051 [P] 로그 점검: `worker/`, `server/`, `demo/`에서 받아쓴 텍스트·음성·키가 로그·오류 메시지에 들어가는 곳이 없는지 grep으로 확인 (FR-017·018)
-- [ ] T052 [P] `README.md` 갱신: 구조(코어/서버/데모), 실행, 계약 파일 규칙, opical 이식 목록(`worker/**`, `core/grading/**`, `core/config.py` 추가 필드)
-- [ ] T053 quickstart.md 시나리오 전부 실행, SC-001(10회 중 9회 30초 이내)·SC-002·SC-003(5회 동일)·SC-007·SC-008 측정 결과를 `specs/001-demo-grading-web/quickstart.md` 하단에 기록
-- [ ] T054 `uv run ruff check .`와 `uv run pytest` 최종 통과
+- [X] T050 [P] `tests/test_external.py` — `@pytest.mark.external`: Azure 실제 인식(sample_en.wav), whisper 실제 인식, OpenAI 실제 평가 → 계약 검증 통과
+- [X] T051 [P] 로그 점검: `worker/`, `server/`, `demo/`에서 받아쓴 텍스트·음성·키가 로그·오류 메시지에 들어가는 곳이 없는지 grep으로 확인 (FR-017·018)
+- [X] T052 [P] `README.md` 갱신: 구조(코어/서버/데모), 실행, 계약 파일 규칙, opical 이식 목록(`worker/**`, `core/grading/**`, `core/config.py` 추가 필드)
+- [ ] T053 quickstart.md 시나리오 전부 실행, SC-001(10회 중 9회 30초 이내)·SC-002·SC-003(5회 동일)·SC-007·SC-008 측정 결과를 `specs/001-demo-grading-web/quickstart.md` 하단에 기록 ⏸ 보류: API 키 + 리허설 필요
+- [X] T054 `uv run ruff check .`와 `uv run pytest` 최종 통과
 
 ---
 

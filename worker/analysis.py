@@ -233,6 +233,16 @@ def _failed(payload: Callable[..., CallbackPayload], code: ErrorCode) -> Callbac
     )
 
 
+def failed_payload(
+    job_id: str, attempt: int, code: ErrorCode, started_at: datetime
+) -> CallbackPayload:
+    """분석 밖(음성 다운로드 등)에서 실패했을 때의 계약 응답."""
+    meta = ProcessingMeta(started_at=started_at, finished_at=datetime.now(UTC))
+    return _failed(
+        lambda **kw: CallbackPayload(job_id=job_id, attempt=attempt, meta=meta, **kw), code
+    )
+
+
 def _run_stt(
     wav: Path,
     s: Settings,
