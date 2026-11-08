@@ -4,7 +4,7 @@
 import type { ErrorResponse, TokenResponse } from '@/api/types'
 
 export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
-const TIMEOUT_MS = 20_000 // Aurora 재개 지연(약 15초) 대비 (PRD D5)
+const TIMEOUT_MS = 20_000
 
 export class ApiError extends Error {
   readonly status: number
