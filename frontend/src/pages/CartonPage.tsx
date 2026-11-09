@@ -3,11 +3,11 @@ import { BigCarton } from '@/components/Carton'
 import { PageHeader, SectionTitle } from '@/components/Page'
 import { card } from '@/components/ui'
 import { useCarton } from '@/features/practice/api'
-import { shortDate } from '@/lib/date'
+import { dday, koreanDate } from '@/lib/date'
 
-const SEASON = ['겨울', '겨울', '봄', '봄', '봄', '여름', '여름', '여름', '가을', '가을', '가을', '겨울']
-// 판 이름은 마지막 알이 놓인 달의 계절로
-const seasonOf = (iso: string) => SEASON[Number(iso.slice(5, 7)) - 1]
+const toDate = (iso: string) => new Date(`${iso}T00:00:00`)
+// 첫 알부터 마지막 알(30번째)까지 며칠 걸렸는지 (첫날 포함)
+const daysTaken = (first: string, last: string) => dday(toDate(last), toDate(first)) + 1
 
 export default function CartonPage() {
   const { data } = useCarton()
@@ -28,10 +28,8 @@ export default function CartonPage() {
             key={c.first}
             className="rounded-2xl bg-gradient-to-br from-[#f2c79b] to-[#d9a877] px-2 py-3 text-center text-[#5b3e22]"
           >
-            <b className="block text-[13px]">{seasonOf(c.last)} 판</b>
-            <small className="text-[10px]">
-              {shortDate(c.first)} ~ {shortDate(c.last)}
-            </small>
+            <b className="block text-[13px]">{koreanDate(c.last)} 완성</b>
+            <small className="text-[10px]">{daysTaken(c.first, c.last)}일 걸렸어요</small>
           </div>
         ))}
         {Array.from({ length: 3 - shelf.length }, (_, i) => (

@@ -28,6 +28,9 @@ class Settings(BaseSettings):
 
     # AWS
     aws_region: str = "ap-northeast-2"
+    # .env의 키를 S3 접속에 쓴다. 비우면 boto3 기본 위치(~/.aws/credentials 등)를 찾는다
+    aws_access_key_id: str | None = None
+    aws_secret_access_key: str | None = None
     aws_endpoint_url: str | None = None  # 로컬 LocalStack
     s3_audio_bucket: str = "opical-audio-local"
     sqs_analysis_queue_url: str | None = None

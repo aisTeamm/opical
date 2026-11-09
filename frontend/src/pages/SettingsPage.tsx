@@ -36,7 +36,8 @@ export default function SettingsPage() {
         </p>
       </div>
       <div className={`${card} mb-3.5 px-4 py-1`}>
-        {['녹음은 Microsoft Azure로 전송돼요', '답변 텍스트는 OpenAI로 전송돼요', '이용약관 · 개인정보 처리방침'].map((t) => (
+        {/* AI 서버가 받아쓰기·피드백에 OpenAI를 쓴다 (Azure는 기본으로 꺼짐) */}
+        {['녹음과 답변 텍스트는 OpenAI로 전송돼요', '이용약관 · 개인정보 처리방침'].map((t) => (
           <p key={t} className={row}>
             <span>{t}</span>
             <b>›</b>
