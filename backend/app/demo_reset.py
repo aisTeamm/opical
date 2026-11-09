@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.services.storage import delete_recording
 from core.db import get_engine
-from core.models import Attempt, Egg, Profile, User
+from core.models import Attempt, Egg, Exam, Profile, User
 
 DEMO_NAME = "픽알"
 SHELF_EGGS = 60  # 다 찬 판 2개
@@ -56,6 +56,7 @@ def main() -> None:
         db.execute(delete(Attempt).where(Attempt.user_id == user.id))
         db.execute(delete(Egg).where(Egg.user_id == user.id))
         db.execute(delete(Profile).where(Profile.user_id == user.id))  # 로그인하면 온보딩부터
+        db.execute(delete(Exam).where(Exam.user_id == user.id))
 
         today = datetime.now(ZoneInfo(user.timezone)).date()
         days = past_practice_days(today, SHELF_EGGS + CURRENT_EGGS)

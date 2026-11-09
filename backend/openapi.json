@@ -323,6 +323,241 @@
         }
       }
     },
+    "/api/v1/me/exams": {
+      "get": {
+        "tags": [
+          "exams"
+        ],
+        "summary": "Exam Status",
+        "operationId": "exam_status_api_v1_me_exams_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "exams"
+        ],
+        "summary": "Register Exam",
+        "operationId": "register_exam_api_v1_me_exams_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/exams/{exam_id}": {
+      "patch": {
+        "tags": [
+          "exams"
+        ],
+        "summary": "Update Exam",
+        "description": "날짜·목표 바꾸기, 또는 시험 뒤 받은 등급 입력",
+        "operationId": "update_exam_api_v1_me_exams__exam_id__patch",
+        "parameters": [
+          {
+            "name": "exam_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Exam Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/home": {
       "get": {
         "tags": [
@@ -1540,6 +1775,164 @@
           "summary"
         ],
         "title": "Evaluation"
+      },
+      "ExamIn": {
+        "properties": {
+          "exam_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Exam Date"
+          },
+          "target_level": {
+            "type": "string",
+            "enum": [
+              "IM1",
+              "IM2",
+              "IM3",
+              "IH",
+              "AL"
+            ],
+            "title": "Target Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exam_date",
+          "target_level"
+        ],
+        "title": "ExamIn"
+      },
+      "ExamOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "exam_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Exam Date"
+          },
+          "target_level": {
+            "type": "string",
+            "title": "Target Level"
+          },
+          "result_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "exam_date",
+          "target_level",
+          "result_level"
+        ],
+        "title": "ExamOut"
+      },
+      "ExamPatch": {
+        "properties": {
+          "exam_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "IM1",
+                  "IM2",
+                  "IM3",
+                  "IH",
+                  "AL"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          },
+          "result_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "NL",
+                  "NM",
+                  "NH",
+                  "IL",
+                  "IM1",
+                  "IM2",
+                  "IM3",
+                  "IH",
+                  "AL"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Level"
+          }
+        },
+        "type": "object",
+        "title": "ExamPatch"
+      },
+      "ExamStatus": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "needs_result",
+              "upcoming",
+              "has_result",
+              "none"
+            ],
+            "title": "State"
+          },
+          "exam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ExamOut"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "exam",
+          "history"
+        ],
+        "title": "ExamStatus"
       },
       "ExpressionDay": {
         "properties": {

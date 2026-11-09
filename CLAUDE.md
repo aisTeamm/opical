@@ -51,7 +51,8 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - 로그인: 프론트 → `GET /auth/kakao/start`(카카오로 이동) → 프론트 `/auth/kakao?code=` → `POST /auth/kakao` → 우리 JWT(7일, refresh 없음)를 localStorage에 둔다. 카카오 토큰은 저장하지 않는다. 다시 로그인해도 `users.name`은 덮어쓰지 않는다.
 - 같은 문항은 하루 3번까지 (제출한 시도 기준, `POST /attempts`에서 409 `DAILY_LIMIT`). 다시 해보기 비교 한 줄은 AI 계약에 없어서, 오늘 같은 문항의 직전 시도(`previous`: 필러 수·고칠 곳 수)와 비교해 프론트가 만든다. 가짜 AI는 시도마다 나아진 결과를 준다(2번째 필러 0, 3번째 고칠 곳 0).
 - 오늘의 표현: `seed/expressions.csv`. 날짜로 하나를 고른다(모든 사용자 같음, `services/expressions.py`). "써 봤어요"는 AI 계약에 없어서, 결과 콜백 때 받아쓰기에 그날 표현 문구가 있는지 백엔드가 보고 `attempts.used_expression_id`에 남긴다. 표현 예문 음성은 `frontend/public/audio/expressions/{id}.m4a` (`python -m app.tts`).
-- MVP 테이블: `users`, `profiles`(온보딩 값, 행이 있으면 온보딩 완료), `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
+- 시험: `exams`(시험일·목표·받은 등급). 온보딩 시험일도 여기 저장한다(프로필에는 없음). MY 시험 카드 4가지 상태는 `services/exams.py`의 `card_state` (지난 시험 결과 입력 → 다가오는 시험 → 최근 결과 → 없음), 화면은 `/me/exam`.
+- MVP 테이블: `users`, `profiles`(온보딩 값, 행이 있으면 온보딩 완료), `exams`, `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
 - 화면 문구는 한국어 해요체로 쓰고, 죄책감을 주는 표현("못했어요", "부족해요")은 쓰지 않는다.
 
 ## 명령어

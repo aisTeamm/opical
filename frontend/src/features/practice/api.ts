@@ -4,6 +4,10 @@ import type {
   CartonOut,
   CreateAttemptRequest,
   CreateAttemptResponse,
+  ExamIn,
+  ExamOut,
+  ExamPatch,
+  ExamStatus,
   ExpressionDay,
   ExpressionOut,
   HomeOut,
@@ -63,6 +67,18 @@ export function useExpressions() {
 
 export function useRecords() {
   return useQuery({ queryKey: ['records'], queryFn: () => request<RecordItem[]>('/records') })
+}
+
+export function useExamStatus() {
+  return useQuery({ queryKey: ['exams'], queryFn: () => request<ExamStatus>('/me/exams') })
+}
+
+export function registerExam(body: ExamIn): Promise<ExamOut> {
+  return request<ExamOut>('/me/exams', { method: 'POST', body: JSON.stringify(body) })
+}
+
+export function updateExam(id: number, body: ExamPatch): Promise<ExamOut> {
+  return request<ExamOut>(`/me/exams/${id}`, { method: 'PATCH', body: JSON.stringify(body) })
 }
 
 export function useCarton() {
