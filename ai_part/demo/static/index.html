@@ -15,6 +15,19 @@
   </header>
 
   <main class="wrap">
+    <section class="panel models" aria-labelledby="h-m">
+      <h2 id="h-m"><span class="step">⚙</span>AI 모델 <small id="models-note"></small></h2>
+      <div class="model-row">
+        <span class="model-kind">받아쓰기</span>
+        <div id="stt-models" class="seg" role="radiogroup" aria-label="받아쓰기 모델"></div>
+      </div>
+      <div class="model-row">
+        <span class="model-kind">평가</span>
+        <div id="llm-models" class="seg" role="radiogroup" aria-label="평가 모델"></div>
+      </div>
+      <p id="model-desc" class="hint"></p>
+    </section>
+
     <section class="panel" aria-labelledby="h-q">
       <h2 id="h-q"><span class="step">1</span>질문 선택</h2>
       <ol id="questions" class="questions"></ol>
@@ -72,9 +85,16 @@
     <section id="result" class="result" hidden aria-live="polite">
       <div class="badges">
         <span id="badge-sample" class="badge" hidden>샘플 결과</span>
-        <span id="badge-whisper" class="badge warn" hidden>발음 평가 없음 (예비 인식)</span>
+        <span id="badge-nopron" class="badge warn" hidden></span>
       </div>
       <audio id="sample-audio" controls hidden></audio>
+      <div class="card run">
+        <div id="run-meta" class="run-meta"></div>
+        <div class="reeval">
+          <span>다른 평가 모델로 다시 평가</span>
+          <div id="reeval-models" class="seg" aria-label="다시 평가할 모델"></div>
+        </div>
+      </div>
 
       <div class="grid">
         <article class="card level-card">
@@ -85,7 +105,7 @@
         </article>
 
         <article class="card">
-          <h3>발음 평가 <small>Azure · 0~100</small></h3>
+          <h3>발음 평가 <small>0~100</small></h3>
           <div id="pron" class="bars"></div>
         </article>
 

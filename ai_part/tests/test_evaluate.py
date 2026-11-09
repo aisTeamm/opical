@@ -78,6 +78,25 @@ def test_evaluate_ok_uses_strict_schema_and_model() -> None:
     assert call["response_format"]["json_schema"]["strict"] is True
 
 
+def test_model_option_and_reasoning_effort() -> None:
+    from core.model_catalog import load_catalog
+
+    client = FakeClient(json.dumps(LLM_JSON))
+    evaluate(
+        QUESTION, "hi", METRICS, OpicLevel.IM2, OpicLevel.IM3, CONTEXT, get_settings(), client,
+        model=load_catalog().get("llm", "gpt-5-nano"),
+    )
+    call = client.calls[0]
+    assert call["model"] == "gpt-5-nano"
+    assert call["reasoning_effort"] == "minimal"
+
+
+def test_no_reasoning_effort_without_model() -> None:
+    client = FakeClient(json.dumps(LLM_JSON))
+    run(client)
+    assert "reasoning_effort" not in client.calls[0]
+
+
 def test_invalid_output_retried_once() -> None:
     bad = {**LLM_JSON, "scores": {**LLM_JSON["scores"], "grammar": 7}}
     client = FakeClient(json.dumps(bad), json.dumps(LLM_JSON))

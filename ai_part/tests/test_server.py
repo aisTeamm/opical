@@ -13,7 +13,7 @@ from ai_schemas import AnalyzeRequest, CallbackPayload, ErrorCode
 from core.config import get_settings
 from server.callback import TOKEN_HEADER, send_callback
 from server.jobs import AudioNotFound, JobRunner
-from tests.conftest import azure_result
+from tests.conftest import openai_result
 from worker.analysis import analyze, failed_payload
 
 REQUEST = {
@@ -35,8 +35,7 @@ def request(**kw) -> AnalyzeRequest:  # type: ignore[no-untyped-def]
 def fake_analyze(llm_ok):  # type: ignore[no-untyped-def]
     def run(path, question, context, **kw):  # type: ignore[no-untyped-def]
         return analyze(
-            path, question, context, stt_azure=lambda *_: azure_result(),
-            stt_whisper=lambda *_: None, llm=llm_ok, **kw,
+            path, question, context, stt_openai=lambda *_: openai_result(), llm=llm_ok, **kw
         )
 
     return run

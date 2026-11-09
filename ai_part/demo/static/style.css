@@ -31,6 +31,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -73,6 +74,17 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 button.ghost { background: transparent; }
 button.small { padding: 3px 10px; font-size: 13px; }
+
+.model-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.model-kind { width: 64px; font-size: 14px; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button { padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+.seg button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.seg button small { opacity: .75; font-size: 11px; margin-left: 4px; }
+.run { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; }
+.run-meta { font-size: 13px; color: var(--muted); }
+.run-meta b { color: var(--text); font-weight: 600; }
+.reeval { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
 
 .questions { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
 .questions li button {
