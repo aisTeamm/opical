@@ -2,7 +2,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBlocker, useNavigate } from 'react-router'
-import { createAttempt, uploadRecording, useTodayQuestion } from '@/features/practice/api'
+import { backBtn, card, cta, smallBtn } from '@/components/ui'
+import { createAttempt, submitAttempt, uploadRecording, useTodayQuestion } from '@/features/practice/api'
 import { useRecorder } from '@/features/recording/useRecorder'
 import { MAX_RECORDING_SEC, SHORT_RECORDING_SEC } from '@/lib/recorder'
 import { speak } from '@/lib/speech'
@@ -10,9 +11,6 @@ import { speak } from '@/lib/speech'
 // ponytail: expressions 테이블을 만들면 서버에서 받는다
 const TODAY_EXPRESSION = 'Well, let me see…'
 
-const card = 'rounded-xl border border-line bg-white shadow-[0_2px_8px_rgba(34,48,46,.05)]'
-const smallBtn = `${card} flex-1 px-1.5 py-2.5 text-center text-[12.5px] font-bold disabled:opacity-40`
-const cta = 'w-full rounded-xl bg-sage py-4 text-[17px] font-black text-white disabled:opacity-60'
 
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 const lengthText = (sec: number) => {
@@ -82,7 +80,9 @@ export default function PracticeRunPage() {
     try {
       const attempt = await createAttempt({ mode: 'today', question_id: q.id })
       await uploadRecording(attempt, recorder.recording.blob)
+      await submitAttempt(attempt.attempt_id, recorder.recording.durationSec) // 여기서 오늘의 알이 놓인다
       queryClient.removeQueries({ queryKey: ['practice', 'today'] }) // 다음에 오면 다음 문항
+      void queryClient.invalidateQueries({ queryKey: ['home'] })
       leaving.current = true
       navigate(`/analyze/${attempt.attempt_id}`, { replace: true })
     } catch {
@@ -113,7 +113,7 @@ export default function PracticeRunPage() {
         <button
           onClick={() => navigate('/')}
           aria-label="뒤로"
-          className={`${card} h-[38px] w-[38px] rounded-full! text-[22px] leading-none`}
+          className={backBtn}
         >
           ‹
         </button>

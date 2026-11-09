@@ -24,6 +24,26 @@ body { @apply bg-[#dce9e4] text-ink antialiased; }
 #root { @apply relative mx-auto max-w-[430px] bg-paper; }
 
 @keyframes speak { 50% { height: 22px; } }
+
+/* 홈 다이얼: 판 30칸. --n = 지금 판에 놓인 알 개수 */
+.dial { position: relative; width: 218px; height: 218px; border-radius: 50%; background: #ffffffb8; box-shadow: 0 6px 20px rgba(43, 93, 92, .12); backdrop-filter: blur(3px); }
+.dial::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from -90deg, var(--color-sage-deep) calc(var(--n) / 30 * 100%), var(--color-track) 0);
+  -webkit-mask: repeating-conic-gradient(from -90deg, #000 0 11deg, #0000 11deg 12deg), radial-gradient(circle, #0000 95px, #000 96px);
+  -webkit-mask-composite: source-in;
+  mask: repeating-conic-gradient(from -90deg, #000 0 11deg, #0000 11deg 12deg) intersect, radial-gradient(circle, #0000 95px, #000 96px);
+}
+.dial-in { position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff, #f1f6f3); display: grid; place-items: center; }
+
+/* 알 놓기 연출 */
+.egg-drop { animation: egg-drop .9s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes egg-drop {
+  0% { transform: translateY(-120px); opacity: 0; }
+  40% { opacity: 1; }
+  70% { transform: translateY(4px) scale(1.04, .94); }
+  100% { transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

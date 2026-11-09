@@ -15,7 +15,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 
 노트북 브라우저 화면으로 시연만 한다 (실사용자 없음). 시연 계정 이름은 '픽알'이다 (시연 초기화 스크립트가 `users.name`을 덮어쓴다).
 
-**실제로 동작해야 하는 것**
+**실제로 동작해야 하는 것** (화면: `/practice/run` → `/analyze/:id` → `/result/:id` → `/`)
 1. 카카오 로그인 → 홈 (온보딩 없음, 목표 등급 같은 값은 기본값)
 2. 오늘의 연습: 질문 듣기 → WAV 녹음 → S3 업로드 → 분석받기
 3. 분석 대기 (2초마다 상태 조회) → 결과 화면 (요약, 고칠 점, 밑줄 팝업, 자세히 보기)
@@ -34,7 +34,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 
 ## 확정한 규칙
 
-- **알은 제출 시점에 준다** (S3 업로드 완료 후 `POST /attempts/{id}/submit`). AI 결과를 기다리지 않는다. `eggs (user_id, local_date)`에 고유 제약을 걸고 `ON CONFLICT DO NOTHING`으로 넣는다. 제출한 뒤에는 "그만하기"가 없다. 분석 대기 화면에서 뒤로 가면 "홈에서 기다리기"와 같게 동작한다.
+- **알은 제출 시점에 준다** (S3 업로드 완료 후 `POST /attempts/{id}/submit`). AI 결과를 기다리지 않는다. `eggs (user_id, local_date)`에 고유 제약을 걸고 `ON CONFLICT DO NOTHING`으로 넣는다. 제출한 뒤에는 "그만하기"가 없다. 분석 대기 화면에는 나가는 버튼이 없고(결과 화면까지 이어지게), 실패했거나 60초가 넘으면 "홈으로"만 보여 준다.
 - `text_only` 결과도 알을 준다.
 - **녹음은 WAV, 16kHz, 모노**로 고정한다 (MediaRecorder 기본 형식 사용 금지). 최대 3:00 자동 종료, 10초 미만이면 안내만 하고 막지 않는다.
 - S3 경로는 `recordings/{user_id}/{attempt_id}.wav`이고, `attempt_id`(`att_...`)를 AI 요청의 `job_id`로, `attempts.attempt_no`를 `attempt`로 보낸다.
@@ -56,6 +56,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 cp .env.example .env                 # DATABASE_URL(Neon), JWT_SECRET, AWS 키 채우기
 uv sync
 uv run uvicorn app.main:app --reload --port 8000
+uv run uvicorn mock_ai:app --port 8100   # 가짜 AI (3초 뒤 프로토타입 예시 결과로 콜백)
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 uv run alembic revision --autogenerate -m "..." && uv run alembic upgrade head
 uv run python -m app.export_openapi  # API를 바꾸면 실행 → 프론트에서 npm run gen:api

@@ -24,6 +24,15 @@ def _client():  # boto3 클라이언트 타입은 동적으로 만들어진다
     )
 
 
+def presign_download(key: str) -> str:
+    s = get_settings()
+    return _client().generate_presigned_url(
+        "get_object",
+        Params={"Bucket": s.s3_audio_bucket, "Key": key},
+        ExpiresIn=s.playback_url_ttl_sec,
+    )
+
+
 def presign_upload(key: str) -> str:
     s = get_settings()
     return _client().generate_presigned_url(

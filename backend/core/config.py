@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     upload_url_ttl_sec: int = 300
     playback_url_ttl_sec: int = 3600
 
+    # AI 서버. 개발 중에는 가짜 AI(mock_ai.py, :8100), 시연은 팀원 서버 주소로 바꾼다
+    ai_base_url: str = "http://localhost:8100"
+    ai_api_key: str = ""  # 백엔드 → AI 호출 인증 (X-API-Key)
+    # AI가 결과를 돌려보낼 우리 주소. 진짜 AI를 붙일 때는 터널 주소로 바꾼다
+    callback_base_url: str = "http://localhost:8000"
+    callback_secret: str = "local-dev-secret"  # AI → 백엔드 콜백 인증 (X-Callback-Secret)
+
 
 @lru_cache
 def get_settings() -> Settings:

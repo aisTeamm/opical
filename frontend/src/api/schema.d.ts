@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home */
+        get: operations["home_api_v1_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/practice/today": {
         parameters: {
             query?: never;
@@ -89,10 +106,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attempts/{attempt_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Attempt
+         * @description 업로드가 끝났다는 신호. 알은 여기서 준다 (AI 결과를 기다리지 않음).
+         */
+        post: operations["submit_attempt_api_v1_attempts__attempt_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Attempt
+         * @description 분석 대기 화면이 2초마다 부른다.
+         */
+        get: operations["get_attempt_api_v1_attempts__attempt_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalyzeResult */
+        AnalyzeResult: {
+            transcript: components["schemas"]["Transcript"];
+            metrics: components["schemas"]["Metrics"];
+            pronunciation?: components["schemas"]["Pronunciation"] | null;
+            evaluation: components["schemas"]["Evaluation"];
+            /**
+             * Corrections
+             * @default []
+             */
+            corrections: components["schemas"]["Correction"][];
+            model_answer: components["schemas"]["ModelAnswer"];
+        };
+        /** AttemptOut */
+        AttemptOut: {
+            /** Id */
+            id: string;
+            /** Mode */
+            mode: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "uploading" | "analyzing" | "done" | "failed" | "canceled";
+            question: components["schemas"]["QuestionOut"];
+            /** Duration Sec */
+            duration_sec: number | null;
+            /** Audio Url */
+            audio_url: string | null;
+            result: components["schemas"]["AnalyzeResult"] | null;
+            /** Error Code */
+            error_code: string | null;
+        };
         /** AuthResponse */
         AuthResponse: {
             /** Access Token */
@@ -108,6 +198,20 @@ export interface components {
             user: components["schemas"]["UserMe"];
             /** Is New */
             is_new: boolean;
+        };
+        /** Correction */
+        Correction: {
+            /** Original */
+            original: string;
+            /** Corrected */
+            corrected: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "grammar" | "vocabulary" | "expression";
+            /** Explanation */
+            explanation: string;
         };
         /** CreateAttemptRequest */
         CreateAttemptRequest: {
@@ -150,6 +254,23 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
+        /** Evaluation */
+        Evaluation: {
+            estimated_level: components["schemas"]["OpicLevel"];
+            scores: components["schemas"]["Scores"];
+            /** Summary */
+            summary: string;
+            /**
+             * Strengths
+             * @default []
+             */
+            strengths: string[];
+            /**
+             * Weaknesses
+             * @default []
+             */
+            weaknesses: string[];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -162,10 +283,56 @@ export interface components {
             /** Env */
             env: string;
         };
+        /** HomeOut */
+        HomeOut: {
+            /** Egg Today */
+            egg_today: boolean;
+            /** Egg New */
+            egg_new: boolean;
+            /** Carton Count */
+            carton_count: number;
+            /** Carton Full */
+            carton_full: boolean;
+        };
         /** KakaoLoginRequest */
         KakaoLoginRequest: {
             /** Code */
             code: string;
+        };
+        /** Metrics */
+        Metrics: {
+            /** Duration Sec */
+            duration_sec: number;
+            /** Word Count */
+            word_count: number;
+            /** Wpm */
+            wpm: number;
+            /** Pause Ratio */
+            pause_ratio: number;
+            /** Long Pause Count */
+            long_pause_count: number;
+            /** Filler Count */
+            filler_count: number;
+        };
+        /** ModelAnswer */
+        ModelAnswer: {
+            /** Text */
+            text: string;
+            level: components["schemas"]["OpicLevel"];
+        };
+        /**
+         * OpicLevel
+         * @enum {string}
+         */
+        OpicLevel: "NL" | "NM" | "NH" | "IL" | "IM1" | "IM2" | "IM3" | "IH" | "AL";
+        /** Pronunciation */
+        Pronunciation: {
+            /** Accuracy */
+            accuracy: number;
+            /** Fluency */
+            fluency: number;
+            /** Prosody */
+            prosody?: number | null;
         };
         /** QuestionOut */
         QuestionOut: {
@@ -179,6 +346,42 @@ export interface components {
             text: string;
             /** Audio Url */
             audio_url: string | null;
+        };
+        /** Scores */
+        Scores: {
+            /** Fluency */
+            fluency: number;
+            /** Grammar */
+            grammar: number;
+            /** Vocabulary */
+            vocabulary: number;
+            /** Task Completion */
+            task_completion: number;
+        };
+        /** SubmitRequest */
+        SubmitRequest: {
+            /** Duration Sec */
+            duration_sec: number;
+        };
+        /** SubmitResponse */
+        SubmitResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "uploading" | "analyzing" | "done" | "failed" | "canceled";
+            /** Egg New */
+            egg_new: boolean;
+        };
+        /** Transcript */
+        Transcript: {
+            /** Text */
+            text: string;
+            /**
+             * Words
+             * @default []
+             */
+            words: components["schemas"]["Word"][];
         };
         /** UserMe */
         UserMe: {
@@ -199,6 +402,17 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Word */
+        Word: {
+            /** Word */
+            word: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Accuracy */
+            accuracy?: number | null;
         };
     };
     responses: never;
@@ -347,6 +561,55 @@ export interface operations {
             };
         };
     };
+    home_api_v1_home_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     today_question_api_v1_practice_today_get: {
         parameters: {
             query?: never;
@@ -418,6 +681,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CreateAttemptResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_attempt_api_v1_attempts__attempt_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_attempt_api_v1_attempts__attempt_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttemptOut"];
                 };
             };
             /** @description Bad Request */

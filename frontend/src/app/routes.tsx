@@ -9,6 +9,7 @@ const HomePage = lazy(() => import('@/pages/HomePage'))
 const MockReadyPage = lazy(() => import('@/pages/MockReadyPage'))
 const MockExamPage = lazy(() => import('@/pages/MockExamPage'))
 const AnalyzingPage = lazy(() => import('@/pages/AnalyzingPage'))
+const ResultPage = lazy(() => import('@/pages/ResultPage'))
 const SessionResultPage = lazy(() => import('@/pages/SessionResultPage'))
 const AnswerFeedbackPage = lazy(() => import('@/pages/AnswerFeedbackPage'))
 const RecordsPage = lazy(() => import('@/pages/RecordsPage'))
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         children: [
           { path: '/', element: s(<HomePage />) },
+          { path: '/result/:attemptId', element: s(<ResultPage />) },
           { path: '/mock/ready', element: s(<MockReadyPage />) },
           { path: '/sessions/:sessionId/result', element: s(<SessionResultPage />) },
           { path: '/answers/:answerId', element: s(<AnswerFeedbackPage />) },

@@ -176,6 +176,75 @@
         }
       }
     },
+    "/api/v1/home": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Home",
+        "operationId": "home_api_v1_home_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/practice/today": {
       "get": {
         "tags": [
@@ -323,10 +392,301 @@
           }
         }
       }
+    },
+    "/api/v1/attempts/{attempt_id}/submit": {
+      "post": {
+        "tags": [
+          "attempts"
+        ],
+        "summary": "Submit Attempt",
+        "description": "업로드가 끝났다는 신호. 알은 여기서 준다 (AI 결과를 기다리지 않음).",
+        "operationId": "submit_attempt_api_v1_attempts__attempt_id__submit_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/attempts/{attempt_id}": {
+      "get": {
+        "tags": [
+          "attempts"
+        ],
+        "summary": "Get Attempt",
+        "description": "분석 대기 화면이 2초마다 부른다.",
+        "operationId": "get_attempt_api_v1_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AnalyzeResult": {
+        "properties": {
+          "transcript": {
+            "$ref": "#/components/schemas/Transcript"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "pronunciation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pronunciation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluation": {
+            "$ref": "#/components/schemas/Evaluation"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "type": "array",
+            "title": "Corrections",
+            "default": []
+          },
+          "model_answer": {
+            "$ref": "#/components/schemas/ModelAnswer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript",
+          "metrics",
+          "evaluation",
+          "model_answer"
+        ],
+        "title": "AnalyzeResult"
+      },
+      "AttemptOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "analyzing",
+              "done",
+              "failed",
+              "canceled"
+            ],
+            "title": "Status"
+          },
+          "question": {
+            "$ref": "#/components/schemas/QuestionOut"
+          },
+          "duration_sec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Sec"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalyzeResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "status",
+          "question",
+          "duration_sec",
+          "audio_url",
+          "result",
+          "error_code"
+        ],
+        "title": "AttemptOut"
+      },
       "AuthResponse": {
         "properties": {
           "access_token": {
@@ -359,6 +719,39 @@
           "is_new"
         ],
         "title": "AuthResponse"
+      },
+      "Correction": {
+        "properties": {
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "corrected": {
+            "type": "string",
+            "title": "Corrected"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "grammar",
+              "vocabulary",
+              "expression"
+            ],
+            "title": "Category"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "original",
+          "corrected",
+          "category",
+          "explanation"
+        ],
+        "title": "Correction"
       },
       "CreateAttemptRequest": {
         "properties": {
@@ -450,6 +843,43 @@
         "title": "ErrorResponse",
         "description": "docs/API.md §0-1 공통 에러 형식."
       },
+      "Evaluation": {
+        "properties": {
+          "estimated_level": {
+            "$ref": "#/components/schemas/OpicLevel"
+          },
+          "scores": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths",
+            "default": []
+          },
+          "weaknesses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Weaknesses",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated_level",
+          "scores",
+          "summary"
+        ],
+        "title": "Evaluation"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -481,6 +911,34 @@
         ],
         "title": "HealthResponse"
       },
+      "HomeOut": {
+        "properties": {
+          "egg_today": {
+            "type": "boolean",
+            "title": "Egg Today"
+          },
+          "egg_new": {
+            "type": "boolean",
+            "title": "Egg New"
+          },
+          "carton_count": {
+            "type": "integer",
+            "title": "Carton Count"
+          },
+          "carton_full": {
+            "type": "boolean",
+            "title": "Carton Full"
+          }
+        },
+        "type": "object",
+        "required": [
+          "egg_today",
+          "egg_new",
+          "carton_count",
+          "carton_full"
+        ],
+        "title": "HomeOut"
+      },
       "KakaoLoginRequest": {
         "properties": {
           "code": {
@@ -493,6 +951,113 @@
           "code"
         ],
         "title": "KakaoLoginRequest"
+      },
+      "Metrics": {
+        "properties": {
+          "duration_sec": {
+            "type": "number",
+            "title": "Duration Sec"
+          },
+          "word_count": {
+            "type": "integer",
+            "title": "Word Count"
+          },
+          "wpm": {
+            "type": "number",
+            "title": "Wpm"
+          },
+          "pause_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Pause Ratio"
+          },
+          "long_pause_count": {
+            "type": "integer",
+            "title": "Long Pause Count"
+          },
+          "filler_count": {
+            "type": "integer",
+            "title": "Filler Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "duration_sec",
+          "word_count",
+          "wpm",
+          "pause_ratio",
+          "long_pause_count",
+          "filler_count"
+        ],
+        "title": "Metrics"
+      },
+      "ModelAnswer": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "level": {
+            "$ref": "#/components/schemas/OpicLevel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "level"
+        ],
+        "title": "ModelAnswer"
+      },
+      "OpicLevel": {
+        "type": "string",
+        "enum": [
+          "NL",
+          "NM",
+          "NH",
+          "IL",
+          "IM1",
+          "IM2",
+          "IM3",
+          "IH",
+          "AL"
+        ],
+        "title": "OpicLevel"
+      },
+      "Pronunciation": {
+        "properties": {
+          "accuracy": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Accuracy"
+          },
+          "fluency": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fluency"
+          },
+          "prosody": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prosody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accuracy",
+          "fluency"
+        ],
+        "title": "Pronunciation"
       },
       "QuestionOut": {
         "properties": {
@@ -533,6 +1098,103 @@
           "audio_url"
         ],
         "title": "QuestionOut"
+      },
+      "Scores": {
+        "properties": {
+          "fluency": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Fluency"
+          },
+          "grammar": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Grammar"
+          },
+          "vocabulary": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Vocabulary"
+          },
+          "task_completion": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Task Completion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fluency",
+          "grammar",
+          "vocabulary",
+          "task_completion"
+        ],
+        "title": "Scores"
+      },
+      "SubmitRequest": {
+        "properties": {
+          "duration_sec": {
+            "type": "number",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Duration Sec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "duration_sec"
+        ],
+        "title": "SubmitRequest"
+      },
+      "SubmitResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "analyzing",
+              "done",
+              "failed",
+              "canceled"
+            ],
+            "title": "Status"
+          },
+          "egg_new": {
+            "type": "boolean",
+            "title": "Egg New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "egg_new"
+        ],
+        "title": "SubmitResponse"
+      },
+      "Transcript": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/Word"
+            },
+            "type": "array",
+            "title": "Words",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Transcript"
       },
       "UserMe": {
         "properties": {
@@ -591,6 +1253,42 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Word": {
+        "properties": {
+          "word": {
+            "type": "string",
+            "title": "Word"
+          },
+          "start": {
+            "type": "number",
+            "title": "Start"
+          },
+          "end": {
+            "type": "number",
+            "title": "End"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "word",
+          "start",
+          "end"
+        ],
+        "title": "Word"
       }
     }
   }
