@@ -1,0 +1,44 @@
+[project]
+name = "opical-ai-part"
+version = "0.1.0"
+description = "OpicAL AI 파트 개발용 작업 공간 (검증 후 opical/backend로 옮긴다)"
+requires-python = ">=3.12,<3.13"
+# 버전 범위는 opical/backend/pyproject.toml과 맞춘다
+dependencies = [
+  "pydantic-settings>=2.16",
+  "azure-cognitiveservices-speech>=1.45",
+  "openai>=2.0",
+  "numpy>=2.0",
+  "pyyaml>=6.0",
+  "boto3>=1.40",
+  "httpx>=0.28",
+  "fastapi>=0.162",
+  "uvicorn[standard]>=0.35",
+  "python-multipart>=0.0.20",  # 데모 업로드 전용
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.4",
+  "ruff>=0.13",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["ai_schemas.py"]  # 백엔드 공용 계약 원본 — 수정 금지
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["external: 실제 Azure/OpenAI 호출 (기본 실행에서 제외: -m 'not external')"]
+addopts = "-m 'not external'"

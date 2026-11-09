@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "job_id": "local-test-1",
+  "attempt": 1,
+  "audio": { "bucket": "opical-audio-local", "key": "samples/sample_en.wav", "format": "wav" },
+  "question": {
+    "id": "q1",
+    "text": "Let's start the interview now. Tell me a little bit about yourself.",
+    "type": "self_intro"
+  },
+  "context": { "self_level": 3, "target_level": "IH", "survey": { "job": "student", "hobbies": ["hiking"] } },
+  "callback_url": "http://localhost:9000/internal/ai/callback",
+  "requested_at": "2026-11-08T12:00:00Z"
+}
