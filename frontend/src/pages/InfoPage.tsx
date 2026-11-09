@@ -1,8 +1,9 @@
-// MY · 내 정보 (시연용 고정 데이터)
+// MY · 내 정보 (실제 프로필). 고치기는 온보딩 화면을 다시 거친다
+import { Link } from 'react-router'
 import { Chip, PageHeader, SectionTitle } from '@/components/Page'
 import { card, secondaryBtn } from '@/components/ui'
-
-const SURVEY = ['학생', '혼자 거주', '카페', '영화', '음악', '조깅', '헬스', '국내 여행', '해외 여행', '요리', '공원', '쇼핑']
+import { useProfile } from '@/features/practice/api'
+import { koreanDate } from '@/lib/date'
 
 function Rows({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
@@ -18,25 +19,28 @@ function Rows({ rows }: { rows: [string, React.ReactNode][] }) {
 }
 
 export default function InfoPage() {
+  const { data: p } = useProfile()
   return (
     <section>
       <PageHeader title="내 정보" />
       <Rows
         rows={[
-          ['목표 등급', 'IH'],
-          ['시험 예정일', '11월 20일'],
-          ['자가 평가', '4단계'],
+          ['목표 등급', p?.target_level ?? '…'],
+          ['시험 예정일', p ? (p.exam_date ? koreanDate(p.exam_date) : '아직 안 정했어요') : '…'],
+          ['자가 평가', p ? `${p.self_level}단계` : '…'],
         ]}
       />
-      <SectionTitle hint="모의고사 콤보 주제가 여기서 나와요">배경 설문</SectionTitle>
+      <SectionTitle hint="연습 문항과 모의고사 콤보 주제가 여기서 나와요">배경 설문</SectionTitle>
       <div className="my-3 flex flex-wrap gap-2">
-        {SURVEY.map((t) => (
+        {p?.survey_topics.map((t) => (
           <Chip key={t} on>
             {t}
           </Chip>
         ))}
       </div>
-      <button className={`${secondaryBtn} w-full`}>배경 설문 다시 하기</button>
+      <Link to="/onboarding" className={`${secondaryBtn} block`}>
+        목표·설문 다시 하기
+      </Link>
       <SectionTitle>데이터</SectionTitle>
       <Rows
         rows={[

@@ -5,6 +5,8 @@ import type {
   CreateAttemptRequest,
   CreateAttemptResponse,
   HomeOut,
+  ProfileIn,
+  ProfileOut,
   QuestionOut,
   SubmitResponse,
 } from '@/api/types'
@@ -21,6 +23,15 @@ export function useTodayQuestion() {
 
 export function useHome() {
   return useQuery({ queryKey: ['home'], queryFn: () => request<HomeOut>('/home') })
+}
+
+/** 온보딩 전에는 프로필이 없으므로(404) enabled로 막는다 */
+export function useProfile(enabled = true) {
+  return useQuery({ queryKey: ['profile'], queryFn: () => request<ProfileOut>('/me/profile'), enabled })
+}
+
+export function saveProfile(body: ProfileIn): Promise<ProfileOut> {
+  return request<ProfileOut>('/me/profile', { method: 'PUT', body: JSON.stringify(body) })
 }
 
 export function useCarton() {

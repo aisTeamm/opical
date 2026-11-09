@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from core.config import get_settings
 from core.db import get_engine
-from core.models import Attempt, Question
+from core.models import Attempt, Profile, Question
 from core.schemas import ai
 
 log = logging.getLogger(__name__)
@@ -37,7 +37,22 @@ def ai_question_type(q: Question) -> ai.QuestionType:
     return _TYPE_MAP[q.type]
 
 
-def build_request(a: Attempt, q: Question) -> ai.AnalyzeRequest:
+def build_context(p: Profile | None) -> ai.AnalyzeContext:
+    if p is None:  # 온보딩 전이면 기본값
+        return ai.AnalyzeContext(self_level=4, target_level=ai.OpicLevel.IH)
+    topics = p.survey_topics
+    return ai.AnalyzeContext(
+        self_level=p.self_level,
+        target_level=ai.OpicLevel(p.target_level),
+        survey=ai.Survey(
+            job="학생" if "학생" in topics else None,
+            residence="혼자 거주" if "혼자 거주" in topics else None,
+            hobbies=[t for t in topics if t not in ("학생", "혼자 거주")],
+        ),
+    )
+
+
+def build_request(a: Attempt, q: Question, p: Profile | None) -> ai.AnalyzeRequest:
     s = get_settings()
     return ai.AnalyzeRequest(
         job_id=a.id,
@@ -49,8 +64,7 @@ def build_request(a: Attempt, q: Question) -> ai.AnalyzeRequest:
             duration_sec=a.duration_sec,
         ),
         question=ai.Question(id=q.id, text=q.text, type=ai_question_type(q)),
-        # 온보딩이 없어서 자가 평가·목표 등급은 기본값
-        context=ai.AnalyzeContext(self_level=4, target_level=ai.OpicLevel.IH),
+        context=build_context(p),
         callback_url=f"{s.callback_base_url}/api/v1/internal/ai/callback",
         requested_at=datetime.now(UTC),
     )
@@ -63,7 +77,8 @@ def request_analysis(attempt_id: str) -> None:
         a = db.get(Attempt, attempt_id)
         if a is None or a.status != "analyzing":
             return
-        body = build_request(a, db.get(Question, a.question_id)).model_dump(mode="json")
+        q = db.get(Question, a.question_id)
+        body = build_request(a, q, db.get(Profile, a.user_id)).model_dump(mode="json")
         headers = {"X-API-Key": s.ai_api_key} if s.ai_api_key else {}
         try:
             res = httpx.post(f"{s.ai_base_url}/ai/analyze", json=body, headers=headers, timeout=10)

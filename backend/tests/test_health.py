@@ -30,3 +30,17 @@ def test_token_roundtrip() -> None:
     assert read_token(issue_token(42)) == 42
     res = client.get("/api/v1/me", headers={"Authorization": "Bearer broken"})
     assert res.status_code == 401
+
+
+def test_profile_validation() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    from core.schemas.profile import ProfileIn
+
+    ok = {"target_level": "IH", "exam_date": None, "self_level": 4}
+    assert ProfileIn(**ok, survey_topics=["카페", "헬스", "국내 여행"])
+    with pytest.raises(ValidationError):  # 3개 미만
+        ProfileIn(**ok, survey_topics=["카페", "헬스"])
+    with pytest.raises(ValidationError):  # 목록에 없는 주제
+        ProfileIn(**ok, survey_topics=["카페", "헬스", "게임"])

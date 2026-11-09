@@ -1,12 +1,12 @@
-// MY: 시험 카드 + 메뉴 + 내 공간 그림 (판·선반·닭장). 알은 실제 데이터, 시험은 고정 데이터
+// MY: 시험 카드 + 메뉴 + 내 공간 그림 (판·선반·닭장). 프로필·알은 실제 데이터
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { EggShape } from '@/components/Carton'
 import { Nest } from '@/components/Nest'
 import { card } from '@/components/ui'
 import { useAuthStore } from '@/features/auth/store'
-import { dday, EXAM_DATE } from '@/features/demo/data'
-import { useCarton } from '@/features/practice/api'
+import { useCarton, useProfile } from '@/features/practice/api'
+import { dday, koreanDate } from '@/lib/date'
 
 const MENU = [
   ['내 정보', '/me/info'],
@@ -16,7 +16,8 @@ const MENU = [
 
 export default function MyPage() {
   const name = useAuthStore((s) => s.user?.name ?? '')
-  const [d] = useState(() => dday(EXAM_DATE))
+  const { data: profile } = useProfile()
+  const [now] = useState(() => new Date())
   const { data: carton } = useCarton()
 
   return (
@@ -26,13 +27,9 @@ export default function MyPage() {
           <div>
             <p className="text-[11.5px] text-muted">MY</p>
             <b className="text-2xl">{name}님</b>
-            <p className="mt-0.5 text-[11.5px] text-muted">목표 IH · 10월 14일부터 함께</p>
+            <p className="mt-0.5 text-[11.5px] text-muted">{profile ? `목표 ${profile.target_level}` : ''}</p>
           </div>
-          <div className="flex flex-col py-1 text-right">
-            <small className="text-[10.5px] font-bold text-muted">다음 시험</small>
-            <b className="text-[15px] font-black">11월 20일</b>
-            <em className="font-num text-[13px] font-black not-italic text-alert">{d >= 0 ? `D-${d}` : '시험이 끝났어요'}</em>
-          </div>
+          <ExamCard examDate={profile?.exam_date ?? null} now={now} />
         </div>
         <div className="mb-3 grid grid-cols-3 gap-3">
           {MENU.map(([label, to]) => (
@@ -49,6 +46,27 @@ export default function MyPage() {
         </span>
       </Link>
     </section>
+  )
+}
+
+function ExamCard({ examDate, now }: { examDate: string | null; now: Date }) {
+  if (!examDate) {
+    return (
+      <Link to="/onboarding" className="flex flex-col py-1 text-right">
+        <small className="text-[10.5px] font-bold text-muted">시험 날짜</small>
+        <b className="text-[15px] font-black text-sage">등록하기 +</b>
+      </Link>
+    )
+  }
+  const d = dday(new Date(`${examDate}T00:00:00`), now)
+  return (
+    <div className="flex flex-col py-1 text-right">
+      <small className="text-[10.5px] font-bold text-muted">다음 시험</small>
+      <b className="text-[15px] font-black">{koreanDate(examDate)}</b>
+      <em className="font-num text-[13px] font-black not-italic text-alert">
+        {d > 0 ? `D-${d}` : d === 0 ? 'D-DAY' : '시험이 끝났어요'}
+      </em>
+    </div>
   )
 }
 

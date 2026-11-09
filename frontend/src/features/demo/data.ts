@@ -18,14 +18,6 @@ export const MOCK_QUESTIONS = [
   { no: 15, title: '이슈 · 일회용 컵', note: '좋아요' },
 ]
 
-// 다음 시험 (시험 등록 기능 전까지 고정)
-export const EXAM_DATE = new Date(2026, 10, 20)
-
-export function dday(target: Date, now = new Date()): number {
-  const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
-  return Math.round((day(target) - day(now)) / 86_400_000)
-}
-
 // 스터디 'IH 정복반' 이번 주 알 (이름, 개수, 오늘 연습했는지). 첫 줄은 시연 계정
 export const MEMBERS: [string, number, boolean][] = [
   ['픽알', 4, true],

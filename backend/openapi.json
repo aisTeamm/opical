@@ -176,6 +176,153 @@
         }
       }
     },
+    "/api/v1/me/profile": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get Profile",
+        "operationId": "get_profile_api_v1_me_profile_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Put Profile",
+        "description": "온보딩을 마칠 때, 그리고 나중에 내 정보를 고칠 때.",
+        "operationId": "put_profile_api_v1_me_profile_put",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/home": {
       "get": {
         "tags": [
@@ -1143,6 +1290,132 @@
         ],
         "title": "OpicLevel"
       },
+      "ProfileIn": {
+        "properties": {
+          "target_level": {
+            "type": "string",
+            "enum": [
+              "IM1",
+              "IM2",
+              "IM3",
+              "IH",
+              "AL"
+            ],
+            "title": "Target Level"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "survey_topics": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "학생",
+                "혼자 거주",
+                "카페",
+                "영화",
+                "음악",
+                "조깅",
+                "헬스",
+                "국내 여행",
+                "해외 여행",
+                "요리",
+                "공원",
+                "쇼핑"
+              ]
+            },
+            "type": "array",
+            "minItems": 3,
+            "title": "Survey Topics"
+          },
+          "self_level": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Self Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_level",
+          "exam_date",
+          "survey_topics",
+          "self_level"
+        ],
+        "title": "ProfileIn"
+      },
+      "ProfileOut": {
+        "properties": {
+          "target_level": {
+            "type": "string",
+            "enum": [
+              "IM1",
+              "IM2",
+              "IM3",
+              "IH",
+              "AL"
+            ],
+            "title": "Target Level"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "survey_topics": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "학생",
+                "혼자 거주",
+                "카페",
+                "영화",
+                "음악",
+                "조깅",
+                "헬스",
+                "국내 여행",
+                "해외 여행",
+                "요리",
+                "공원",
+                "쇼핑"
+              ]
+            },
+            "type": "array",
+            "minItems": 3,
+            "title": "Survey Topics"
+          },
+          "self_level": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Self Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_level",
+          "exam_date",
+          "survey_topics",
+          "self_level"
+        ],
+        "title": "ProfileOut"
+      },
       "Pronunciation": {
         "properties": {
           "accuracy": {
@@ -1344,12 +1617,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "onboarded": {
+            "type": "boolean",
+            "title": "Onboarded"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "name"
+          "name",
+          "onboarded"
         ],
         "title": "UserMe"
       },

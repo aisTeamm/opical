@@ -16,14 +16,14 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 노트북 브라우저 화면으로 시연만 한다 (실사용자 없음). 시연 계정 이름은 '픽알'이다 (시연 초기화 스크립트가 `users.name`을 덮어쓴다).
 
 **실제로 동작해야 하는 것** (화면: `/practice/run` → `/analyze/:id` → `/result/:id` → `/`)
-1. 카카오 로그인 → 홈 (온보딩 없음, 목표 등급 같은 값은 기본값)
+1. 카카오 로그인 → 온보딩(처음 한 번: 목표 등급 → 시험일 → 배경 설문 3개 이상 → 자가 평가) → 홈
 2. 오늘의 연습: 질문 듣기 → WAV 녹음 → S3 업로드 → 분석받기
 3. 분석 대기 (2초마다 상태 조회) → 결과 화면 (요약, 고칠 점, 밑줄 팝업, 자세히 보기)
 4. 홈으로 돌아오면 알 놓기 연출, 다이얼 (판 30칸)
 
 **보는 화면만 (고정 데이터, `frontend/src/features/demo/data.ts`)**: 기록, 모의고사, 스터디, 내 정보, 표현 모음. MY 내 공간과 판 펼쳐 보기는 실제 알 데이터(`GET /me/carton`)를 쓴다
 
-**이번에 하지 않는 것**: 온보딩·배경 설문, 모의고사 실제 진행, 스터디 기능, 하루 3번 제한, 문항 추천 규칙 (순서대로 다음 문항), 시간대 처리 (Asia/Seoul 고정), 60초 실패 처리와 다시 분석하기, 내 공간 단계 계산, 배포, 정리 작업, S3 수명 주기 규칙
+**이번에 하지 않는 것**: 모의고사 실제 진행, 스터디 기능, 하루 3번 제한, 문항 추천 규칙 (순서대로 다음 문항), 시간대 처리 (Asia/Seoul 고정), 60초 실패 처리와 다시 분석하기, 내 공간 단계 계산, 배포, 정리 작업, S3 수명 주기 규칙
 
 ## 스택
 
@@ -40,13 +40,13 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - S3 경로는 `recordings/{user_id}/{attempt_id}.wav`이고, `attempt_id`(`att_...`)를 AI 요청의 `job_id`로, `attempts.attempt_no`를 `attempt`로 보낸다.
 - **AI 결과(`AnalyzeResult`)는 백엔드에서 모양을 바꾸지 않고** 그대로 저장(`jsonb`)하고 그대로 프론트에 준다.
 - 콜백(`CallbackPayload`, status `done`/`failed`)은 비밀 헤더 확인 → attempt 조회 → 이미 `done`/`canceled`면 무시 순서로 처리한다. 진행 단계 콜백은 없으므로 분석 대기 화면의 단계 표시는 시간에 맞춰 넘긴다.
-- AI 계약에 맞추는 규칙: `context.self_level`은 온보딩이 없으므로 4를 보낸다. 우리 한국어 유형을 AI의 `QuestionType`으로 바꿔 보낸다(돌발 처리는 아직 미정). "좋아요/보통/연습 필요" 등급은 지표 숫자로 우리가 계산한다. 문항마다 오는 `estimated_level`은 저장만 하고 화면에 보여 주지 않는다.
+- AI 계약에 맞추는 규칙: `context`에는 프로필의 자가 평가·목표 등급·배경 설문을 넣는다(프로필이 없으면 self_level 4, IH). 우리 한국어 유형을 AI의 `QuestionType`으로 바꿔 보낸다(돌발 처리는 아직 미정). "좋아요/보통/연습 필요" 등급은 지표 숫자로 우리가 계산한다. 문항마다 오는 `estimated_level`은 저장만 하고 화면에 보여 주지 않는다.
 - attempt 상태 값: `uploading` → `analyzing` → `done` / `failed` / `canceled`
 - 문항 데이터는 AI 명세 8장의 CSV 양식을 기준으로 한다. 유형은 한국어 7개(자기소개, 묘사, 루틴, 경험, 롤플레이, 돌발, 비교), 묶음은 `set_id`·`set_order`, 주제 이름은 짧은 이름(카페, 영화, …)을 쓴다. 문항 id는 바꾸지 않는다.
 - 질문 음성은 시드할 때 TTS로 미리 만들어 `frontend/public/audio/questions/`에 두고, CSV의 `audio_file`에 파일 이름을 적는다. 파일이 없는 문항은 임시로 브라우저 `speechSynthesis`로 읽는다.
-- 오늘의 연습 문항은 문항 은행을 순서대로 돌린다 (사용자의 today attempt 개수 기준).
+- 오늘의 연습 문항은 배경 설문에서 고른 주제의 문항을 순서대로 돌린다 (고른 주제에 문항이 없으면 전체). 순서는 사용자의 today attempt 개수 기준.
 - 로그인: 프론트 → `GET /auth/kakao/start`(카카오로 이동) → 프론트 `/auth/kakao?code=` → `POST /auth/kakao` → 우리 JWT(7일, refresh 없음)를 localStorage에 둔다. 카카오 토큰은 저장하지 않는다. 다시 로그인해도 `users.name`은 덮어쓰지 않는다.
-- MVP 테이블: `users`, `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
+- MVP 테이블: `users`, `profiles`(온보딩 값, 행이 있으면 온보딩 완료), `questions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
 - 화면 문구는 한국어 해요체로 쓰고, 죄책감을 주는 표현("못했어요", "부족해요")은 쓰지 않는다.
 
 ## 명령어
@@ -61,7 +61,7 @@ uv run ruff check . && uv run ruff format --check . && uv run pytest
 uv run alembic revision --autogenerate -m "..." && uv run alembic upgrade head
 uv run python -m app.export_openapi  # API를 바꾸면 실행 → 프론트에서 npm run gen:api
 uv run python -m app.seed            # seed/questions.csv → questions (같은 id면 덮어씀)
-uv run python -m app.demo_reset      # 시연 전: 이름 '픽알', 기록·알 지우고 지난 알 77개(선반 2판 + 17개) 넣음
+uv run python -m app.demo_reset      # 시연 전: 이름 '픽알', 프로필·기록·알 지우고(→ 온보딩부터) 지난 알 77개 넣음
 
 # 프론트 (frontend/)
 npm ci

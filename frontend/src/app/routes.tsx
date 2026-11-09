@@ -5,6 +5,7 @@ import { RequireAuth } from '@/app/RequireAuth'
 
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const KakaoCallbackPage = lazy(() => import('@/pages/KakaoCallbackPage'))
+const OnboardingPage = lazy(() => import('@/pages/OnboardingPage'))
 const HomePage = lazy(() => import('@/pages/HomePage'))
 const MockReadyPage = lazy(() => import('@/pages/MockReadyPage'))
 const AnalyzingPage = lazy(() => import('@/pages/AnalyzingPage'))
@@ -32,7 +33,8 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
-      // 탭바 없는 화면: 문항 진행, 분석 대기
+      // 탭바 없는 화면: 온보딩, 문항 진행, 분석 대기
+      { path: '/onboarding', element: s(<OnboardingPage />) },
       { path: '/practice/run', element: s(<PracticeRunPage />) },
       { path: '/analyze/:attemptId', element: s(<AnalyzingPage />) },
       {

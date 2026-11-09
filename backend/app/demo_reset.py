@@ -2,7 +2,7 @@
 사용: uv run python -m app.demo_reset            (사용자가 한 명이면 그 사람)
      uv run python -m app.demo_reset --user-id 1
 
-결과: 이름 '픽알', 선반에 다 찬 판 2개, 지금 판에 알 17개(모의고사 도장 3개), 오늘은 빈 둥지.
+결과: 이름 '픽알', 온보딩 전 상태, 선반에 다 찬 판 2개, 지금 판에 알 17개(도장 3개), 오늘은 빈 둥지.
 시연에서 한 문항을 끝내면 홈 다이얼이 17칸 → 18칸이 된다."""
 
 import argparse
@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.services.storage import delete_recording
 from core.db import get_engine
-from core.models import Attempt, Egg, User
+from core.models import Attempt, Egg, Profile, User
 
 DEMO_NAME = "픽알"
 SHELF_EGGS = 60  # 다 찬 판 2개
@@ -55,6 +55,7 @@ def main() -> None:
             delete_recording(a.s3_key)
         db.execute(delete(Attempt).where(Attempt.user_id == user.id))
         db.execute(delete(Egg).where(Egg.user_id == user.id))
+        db.execute(delete(Profile).where(Profile.user_id == user.id))  # 로그인하면 온보딩부터
 
         today = datetime.now(ZoneInfo(user.timezone)).date()
         days = past_practice_days(today, SHELF_EGGS + CURRENT_EGGS)

@@ -10,6 +10,7 @@ class KakaoLoginRequest(BaseModel):
 class UserMe(BaseModel):
     id: int
     name: str
+    onboarded: bool  # 온보딩(목표 등급·시험일·배경 설문·자가 평가)을 마쳤는지
 
 
 class AuthResponse(BaseModel):
@@ -17,4 +18,4 @@ class AuthResponse(BaseModel):
     token_type: Literal["Bearer"] = "Bearer"
     expires_in: int
     user: UserMe
-    is_new: bool  # 처음 가입했으면 true (온보딩은 1차 시연에서 뺐으므로 지금은 홈으로 감)
+    is_new: bool  # 처음 가입했으면 true

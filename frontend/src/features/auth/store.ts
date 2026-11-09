@@ -31,6 +31,7 @@ interface AuthState {
   login: (res: AuthResponse) => void
   logout: () => void
   restore: () => Promise<void>
+  markOnboarded: () => void
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -43,6 +44,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: () => {
     saveToken(null)
     set({ status: 'guest', user: null })
+  },
+  markOnboarded: () => {
+    const user = get().user
+    if (user) set({ user: { ...user, onboarded: true } })
   },
   restore: async () => {
     if (get().status === 'authenticated') return

@@ -55,6 +55,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_v1_me_profile_get"];
+        /**
+         * Put Profile
+         * @description 온보딩을 마칠 때, 그리고 나중에 내 정보를 고칠 때.
+         */
+        put: operations["put_profile_api_v1_me_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/home": {
         parameters: {
             query?: never;
@@ -359,6 +380,34 @@ export interface components {
          * @enum {string}
          */
         OpicLevel: "NL" | "NM" | "NH" | "IL" | "IM1" | "IM2" | "IM3" | "IH" | "AL";
+        /** ProfileIn */
+        ProfileIn: {
+            /**
+             * Target Level
+             * @enum {string}
+             */
+            target_level: "IM1" | "IM2" | "IM3" | "IH" | "AL";
+            /** Exam Date */
+            exam_date: string | null;
+            /** Survey Topics */
+            survey_topics: ("학생" | "혼자 거주" | "카페" | "영화" | "음악" | "조깅" | "헬스" | "국내 여행" | "해외 여행" | "요리" | "공원" | "쇼핑")[];
+            /** Self Level */
+            self_level: number;
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /**
+             * Target Level
+             * @enum {string}
+             */
+            target_level: "IM1" | "IM2" | "IM3" | "IH" | "AL";
+            /** Exam Date */
+            exam_date: string | null;
+            /** Survey Topics */
+            survey_topics: ("학생" | "혼자 거주" | "카페" | "영화" | "음악" | "조깅" | "헬스" | "국내 여행" | "해외 여행" | "요리" | "공원" | "쇼핑")[];
+            /** Self Level */
+            self_level: number;
+        };
         /** Pronunciation */
         Pronunciation: {
             /** Accuracy */
@@ -436,6 +485,8 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+            /** Onboarded */
+            onboarded: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -577,6 +628,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserMe"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_me_profile_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_me_profile_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
                 };
             };
             /** @description Bad Request */

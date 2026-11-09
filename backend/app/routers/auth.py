@@ -9,10 +9,11 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 
 from app.deps import DB
+from app.routers.users import to_user_me
 from app.services.auth import fetch_kakao_user, issue_token, kakao_authorize_url
 from core.config import get_settings
 from core.models import User
-from core.schemas.auth import AuthResponse, KakaoLoginRequest, UserMe
+from core.schemas.auth import AuthResponse, KakaoLoginRequest
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -36,6 +37,6 @@ def kakao_login(body: KakaoLoginRequest, db: DB) -> AuthResponse:
     return AuthResponse(
         access_token=issue_token(user.id),
         expires_in=get_settings().jwt_ttl_sec,
-        user=UserMe(id=user.id, name=user.name),
+        user=to_user_me(db, user),
         is_new=is_new,
     )
