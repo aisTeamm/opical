@@ -31,7 +31,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - 프론트 `frontend/`: React 18 + Vite + TypeScript, Tailwind v4, TanStack Query, zustand, react-router 7
 - 백엔드 `backend/`: FastAPI, SQLAlchemy 2.0 + Alembic, Neon PostgreSQL (psycopg), boto3 (S3), httpx, uv
 - 실행 환경: 전부 로컬. Vite가 `/api`를 `localhost:8000`으로 넘겨 주므로 같은 출처다 (CORS 설정 없음)
-- 진짜 AI 서버는 팀원 코드 `ai_part/`(같은 레포)를 노트북에서 `--port 8200`으로 띄운다. 그래서 터널이 필요 없다. 백엔드 `AI_BASE_URL`만 가짜 AI(:8100)와 진짜 AI(:8200) 사이에서 바꾼다
+- AI 서버는 팀원 코드 `ai_part/`(같은 레포)를 노트북에서 `--port 8200`으로 띄운다. 그래서 터널이 필요 없다. 백엔드 `AI_BASE_URL`만 목업 AI(:8100)와 AI 서버(:8200) 사이에서 바꾼다
 - 콜백 인증은 `X-AI-Callback-Token` 헤더. 백엔드 `.env`와 `ai_part/.env`의 `CALLBACK_TOKEN`을 같은 값으로 둔다
 - `ai_part/.env`: OpenAI·Azure 키(팀원), `CALLBACK_TOKEN`, AWS 키는 백엔드와 같은 값, `AWS_ENDPOINT_URL` 줄은 지운다(옛 LocalStack). 팀원 코드(`server/jobs.py`)가 `.env`의 AWS 키를 boto3에 넘기지 않아서, 그냥 실행하면 `~/.aws/credentials`의 다른 계정 키를 쓴다 → 위 실행 명령처럼 `set -a`로 올린다
 
@@ -49,7 +49,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - 질문 음성은 시드할 때 TTS로 미리 만들어 `frontend/public/audio/questions/`에 두고, CSV의 `audio_file`에 파일 이름을 적는다. 파일이 없는 문항은 임시로 브라우저 `speechSynthesis`로 읽는다.
 - 오늘의 연습 문항은 배경 설문에서 고른 주제의 문항을 순서대로 돌린다 (고른 주제에 문항이 없으면 전체). 순서는 사용자의 today attempt 개수 기준.
 - 로그인: 프론트 → `GET /auth/kakao/start`(카카오로 이동) → 프론트 `/auth/kakao?code=` → `POST /auth/kakao` → 우리 JWT(7일, refresh 없음)를 localStorage에 둔다. 카카오 토큰은 저장하지 않는다. 다시 로그인해도 `users.name`은 덮어쓰지 않는다.
-- 같은 문항은 하루 3번까지 (제출한 시도 기준, `POST /attempts`에서 409 `DAILY_LIMIT`). 다시 해보기 비교 한 줄은 AI 계약에 없어서, 오늘 같은 문항의 직전 시도(`previous`: 필러 수·고칠 곳 수)와 비교해 프론트가 만든다. 가짜 AI는 시도마다 나아진 결과를 준다(2번째 필러 0, 3번째 고칠 곳 0).
+- 같은 문항은 하루 3번까지 (제출한 시도 기준, `POST /attempts`에서 409 `DAILY_LIMIT`). 다시 해보기 비교 한 줄은 AI 계약에 없어서, 오늘 같은 문항의 직전 시도(`previous`: 필러 수·고칠 곳 수)와 비교해 프론트가 만든다. 목업 AI는 시도마다 나아진 결과를 준다(2번째 필러 0, 3번째 고칠 곳 0).
 - 오늘의 표현: `seed/expressions.csv`. 날짜로 하나를 고른다(모든 사용자 같음, `services/expressions.py`). "써 봤어요"는 AI 계약에 없어서, 결과 콜백 때 받아쓰기에 그날 표현 문구가 있는지 백엔드가 보고 `attempts.used_expression_id`에 남긴다. 표현 예문 음성은 `frontend/public/audio/expressions/{id}.m4a` (`python -m app.tts`).
 - 시험: `exams`(시험일·목표·받은 등급). 온보딩 시험일도 여기 저장한다(프로필에는 없음). MY 시험 카드 4가지 상태는 `services/exams.py`의 `card_state` (지난 시험 결과 입력 → 다가오는 시험 → 최근 결과 → 없음), 화면은 `/me/exam`.
 - 스터디: `studies`, `study_members`. 멤버별 이번 주 알(월요일~오늘)과 "오늘 인증"은 저장하지 않고 `eggs`로 계산한다(알이 놓이면 자동 인증). 주간 목표 달성(알 개수 ≥ 주간 목표)도 화면에서 계산한다. **녹음 답변은 스터디에 공유하지 않는다** (모르는 사람끼리 목소리를 듣는 부담, 개인정보) — 그래서 답변 공유 설정은 없앴다. 시연용 가짜 멤버는 `provider=demo` 사용자로 `demo_reset`이 만든다(로그인 불가). `demo_reset`은 `provider=kakao` 사용자를 고른다.
@@ -63,8 +63,8 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 cp .env.example .env                 # DATABASE_URL(Neon), JWT_SECRET, AWS 키 채우기
 uv sync
 uv run uvicorn app.main:app --reload --port 8000
-uv run uvicorn mock_ai:app --port 8100   # 가짜 AI (3초 뒤 프로토타입 예시 결과로 콜백)
-# 진짜 AI (ai_part/): .env를 환경 변수로 올려서 실행해야 S3에 .env의 AWS 키를 쓴다
+uv run uvicorn mock_ai:app --port 8100   # 목업 AI (3초 뒤 프로토타입 예시 결과로 콜백)
+# AI 서버 (ai_part/): .env를 환경 변수로 올려서 실행해야 S3에 .env의 AWS 키를 쓴다
 #   cd ai_part && set -a; . ./.env; set +a; uv run uvicorn server.app:app --port 8200
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 uv run alembic revision --autogenerate -m "..." && uv run alembic upgrade head

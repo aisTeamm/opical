@@ -1,4 +1,4 @@
-"""가짜 AI 서버 (개발용). 진짜 AI와 같은 계약(core/schemas/ai.py)으로 3초 뒤 콜백을 보낸다.
+"""목업 AI 서버 (개발용). AI 서버(ai_part)와 같은 계약(core/schemas/ai.py)으로 3초 뒤 콜백을 보낸다.
 실행: uv run uvicorn mock_ai:app --port 8100
 결과 내용은 프로토타입(opical_app_sage.html)의 예시 답변이라, 실제로 말한 내용과는 상관없다."""
 
