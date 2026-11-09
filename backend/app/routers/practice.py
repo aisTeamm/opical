@@ -63,7 +63,8 @@ def today_counts(db: DB, user_id: int, local_date: date) -> dict[str, int]:
 
 @router.get("/type/{qtype}", response_model=QuestionOut)
 def type_question(qtype: str, user: CurrentUser, db: DB) -> QuestionOut:
-    """유형 안에서 1문항. 지난번 다음 문항부터 돌고, 오늘 3번 다 한 문항은 건너뛴다."""
+    """유형 안에서 1문항. 오늘 덜 한 문항부터, 같으면 지난번 다음 문항부터.
+    오늘 3번 다 한 문항은 뺀다."""
     questions = db.scalars(
         select(Question).where(Question.active, Question.type == qtype).order_by(Question.id)
     ).all()
@@ -78,10 +79,12 @@ def type_question(qtype: str, user: CurrentUser, db: DB) -> QuestionOut:
     )
     counts = today_counts(db, user.id, datetime.now(ZoneInfo(user.timezone)).date())
     start = (done or 0) % len(questions)
-    for q in questions[start:] + questions[:start]:
-        if counts.get(q.id, 0) < DAILY_LIMIT:
-            return to_out(q)
-    raise AppError(409, "DAILY_LIMIT", "오늘은 이 유형을 충분히 연습했어요")
+    ordered = questions[start:] + questions[:start]
+    available = [q for q in ordered if counts.get(q.id, 0) < DAILY_LIMIT]
+    if not available:
+        raise AppError(409, "DAILY_LIMIT", "오늘은 이 유형을 충분히 연습했어요")
+    # 오늘의 연습에서 방금 한 문항이 다시 나오지 않게, 오늘 덜 한 문항부터
+    return to_out(min(available, key=lambda q: counts.get(q.id, 0)))
 
 
 @router.get("/question/{question_id}", response_model=QuestionOut)

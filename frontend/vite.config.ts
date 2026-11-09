@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // 프론트와 API를 같은 출처로 쓴다: /api → FastAPI(localhost:8000) 프록시
+// API_TARGET으로 다른 백엔드를 가리킬 수 있다 (테스트용 서버를 따로 띄울 때)
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -13,7 +14,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: 'http://localhost:8000', changeOrigin: true },
+      '/api': { target: process.env.API_TARGET ?? 'http://localhost:8000', changeOrigin: true },
     },
   },
   test: {
