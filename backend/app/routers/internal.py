@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from app.deps import DB
 from app.errors import AppError
+from app.services.expressions import expression_of, expressions, used_in
 from core.config import get_settings
 from core.models import Attempt
 from core.schemas.ai import CallbackPayload
@@ -39,6 +40,9 @@ def ai_callback(
         a.result = body["result"]
         a.status = "done"
         a.error_code = None
+        expr = expression_of(expressions(db), a.local_date)
+        if expr and payload.result and used_in(expr.text, payload.result.transcript.text):
+            a.used_expression_id = expr.id
     else:
         a.status = "failed"
         a.error_code = payload.error.code.value if payload.error else "INTERNAL"

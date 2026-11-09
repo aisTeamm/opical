@@ -1,6 +1,7 @@
 // 홈: 둥지와 다이얼(판 30칸). 오늘 처음 알이 놓인 뒤 처음 들어오면 알이 떨어진다.
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { TodayExpressionCard } from '@/components/Expression'
 import { Nest } from '@/components/Nest'
 import { card } from '@/components/ui'
 import { useAuthStore } from '@/features/auth/store'
@@ -71,14 +72,7 @@ export default function HomePage() {
         </Link>
       </div>
 
-      <div className="mt-4 rounded-xl bg-soft px-4 py-3.5">
-        <small className="text-[11.5px] font-bold text-sage">오늘의 표현</small>
-        <b className="my-0.5 block font-num text-xl font-black">Well, let me see…</b>
-        <p className="text-xs text-muted">답변 첫마디에 um 대신 생각할 시간을 벌 때</p>
-        <q className="mt-1.5 block text-[12.5px] italic leading-normal [quotes:none]">
-          Well, let me see… There&apos;s a small café near my school.
-        </q>
-      </div>
+      <TodayExpressionCard />
     </section>
   )
 }

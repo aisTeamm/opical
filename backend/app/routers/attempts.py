@@ -95,6 +95,7 @@ def get_attempt(attempt_id: str, user: CurrentUser, db: DB) -> AttemptOut:
         audio_url=presign_download(a.s3_key) if a.status != "uploading" else None,
         result=a.result if a.status == "done" else None,
         error_code=a.error_code,
+        used_today_expression=a.used_expression_id is not None,
     )
 
 

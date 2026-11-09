@@ -37,6 +37,9 @@ export default function ResultPage() {
           {q.topic} · {q.type}
         </p>
         <b className="my-1 block text-lg font-black">{r.evaluation.summary}</b>
+        {data.used_today_expression && (
+          <p className="mt-2.5 text-[12.5px] font-bold text-[#3e8a6e]">✓ 오늘의 표현을 썼어요</p>
+        )}
         {data.previous && (
           <p className="mt-1 text-[12.5px] font-bold text-sage">
             {compareText(data.previous, { filler_count: r.metrics.filler_count, fix_count: r.corrections.length })}

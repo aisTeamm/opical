@@ -4,6 +4,8 @@ import type {
   CartonOut,
   CreateAttemptRequest,
   CreateAttemptResponse,
+  ExpressionDay,
+  ExpressionOut,
   HomeOut,
   ProfileIn,
   ProfileOut,
@@ -44,6 +46,18 @@ export function useProfile(enabled = true) {
 
 export function saveProfile(body: ProfileIn): Promise<ProfileOut> {
   return request<ProfileOut>('/me/profile', { method: 'PUT', body: JSON.stringify(body) })
+}
+
+export function useTodayExpression() {
+  return useQuery({
+    queryKey: ['expressions', 'today'],
+    queryFn: () => request<ExpressionOut>('/expressions/today'),
+    staleTime: Infinity,
+  })
+}
+
+export function useExpressions() {
+  return useQuery({ queryKey: ['expressions'], queryFn: () => request<ExpressionDay[]>('/expressions') })
 }
 
 export function useCarton() {

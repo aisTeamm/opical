@@ -224,6 +224,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/expressions/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today Expression */
+        get: operations["today_expression_api_v1_expressions_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expressions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent Expressions
+         * @description 최근 14일 동안의 오늘의 표현 (최근 날짜부터)
+         */
+        get: operations["recent_expressions_api_v1_expressions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -263,6 +300,8 @@ export interface components {
             result: components["schemas"]["AnalyzeResult"] | null;
             /** Error Code */
             error_code: string | null;
+            /** Used Today Expression */
+            used_today_expression: boolean;
         };
         /** AuthResponse */
         AuthResponse: {
@@ -368,6 +407,43 @@ export interface components {
              * @default []
              */
             weaknesses: string[];
+        };
+        /** ExpressionDay */
+        ExpressionDay: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Text */
+            text: string;
+            /** Meaning */
+            meaning: string;
+            /** Example */
+            example: string;
+            /** Audio Url */
+            audio_url: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Used */
+            used: boolean;
+        };
+        /** ExpressionOut */
+        ExpressionOut: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Text */
+            text: string;
+            /** Meaning */
+            meaning: string;
+            /** Example */
+            example: string;
+            /** Audio Url */
+            audio_url: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1191,6 +1267,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttemptOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    today_expression_api_v1_expressions_today_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpressionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recent_expressions_api_v1_expressions_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpressionDay"][];
                 };
             };
             /** @description Bad Request */

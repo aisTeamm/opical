@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router'
+import { ExpressionTip } from '@/components/Expression'
 import { BackButton } from '@/components/Page'
 import { card, cta, smallBtn } from '@/components/ui'
 import {
@@ -17,8 +18,6 @@ import { ApiError } from '@/lib/http'
 import { MAX_RECORDING_SEC, SHORT_RECORDING_SEC } from '@/lib/recorder'
 import { speak } from '@/lib/speech'
 
-// ponytail: expressions 테이블을 만들면 서버에서 받는다
-const TODAY_EXPRESSION = 'Well, let me see…'
 const TITLE: Record<RunMode, string> = { today: '오늘의 연습', type: '유형별 연습', retry: '다시 해보기' }
 
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
@@ -229,10 +228,7 @@ export default function PracticeRunPage() {
         </section>
       )}
 
-      <aside className="mt-[18px] rounded-xl bg-soft px-4 py-3">
-        <small className="block text-[11px] font-bold text-sage">오늘의 표현 써 보기</small>
-        <b className="font-num text-base font-black">{TODAY_EXPRESSION}</b>
-      </aside>
+      <ExpressionTip label="오늘의 표현 써 보기" />
 
       {blocker.state === 'blocked' && (
         <QuitDialog

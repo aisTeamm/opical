@@ -24,5 +24,7 @@ class Attempt(TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(12), default="uploading")
     result: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # AI 결과 JSON 그대로
     error_code: Mapped[str | None] = mapped_column(String(30))  # failed일 때 AI ErrorCode 등
+    # 그날의 오늘의 표현을 답변에서 썼으면 그 표현 (결과가 올 때 정한다)
+    used_expression_id: Mapped[str | None] = mapped_column(ForeignKey("expressions.id"))
     # 사용자 timezone 기준 날짜. 만들 때 정한다 (밤 11시 59분에 시작하면 그날의 알)
     local_date: Mapped[date] = mapped_column(Date)

@@ -22,7 +22,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 4. 홈으로 돌아오면 알 놓기 연출, 다이얼 (판 30칸)
 5. 유형별 연습(`/practice/run?mode=type&type=묘사`) → 결과에서 같은 문항 다시 해보기(`mode=retry`, 하루 3번) → 3번째 뒤 "비슷한 문항으로"
 
-**보는 화면만 (고정 데이터, `frontend/src/features/demo/data.ts`)**: 기록, 모의고사, 스터디, 내 정보, 표현 모음. MY 내 공간과 판 펼쳐 보기는 실제 알 데이터(`GET /me/carton`)를 쓴다
+**보는 화면만 (고정 데이터, `frontend/src/features/demo/data.ts`)**: 기록, 모의고사, 스터디. MY 내 공간과 판 펼쳐 보기는 실제 알 데이터(`GET /me/carton`)를 쓴다
 
 **이번에 하지 않는 것**: 모의고사 실제 진행, 스터디 기능, 문항 추천 규칙(최근 7일·난이도), 시간대 처리 (Asia/Seoul 고정), 60초 실패 처리와 다시 분석하기, 내 공간 단계 계산, 배포, 정리 작업, S3 수명 주기 규칙
 
@@ -48,7 +48,8 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - 오늘의 연습 문항은 배경 설문에서 고른 주제의 문항을 순서대로 돌린다 (고른 주제에 문항이 없으면 전체). 순서는 사용자의 today attempt 개수 기준.
 - 로그인: 프론트 → `GET /auth/kakao/start`(카카오로 이동) → 프론트 `/auth/kakao?code=` → `POST /auth/kakao` → 우리 JWT(7일, refresh 없음)를 localStorage에 둔다. 카카오 토큰은 저장하지 않는다. 다시 로그인해도 `users.name`은 덮어쓰지 않는다.
 - 같은 문항은 하루 3번까지 (제출한 시도 기준, `POST /attempts`에서 409 `DAILY_LIMIT`). 다시 해보기 비교 한 줄은 AI 계약에 없어서, 오늘 같은 문항의 직전 시도(`previous`: 필러 수·고칠 곳 수)와 비교해 프론트가 만든다. 가짜 AI는 시도마다 나아진 결과를 준다(2번째 필러 0, 3번째 고칠 곳 0).
-- MVP 테이블: `users`, `profiles`(온보딩 값, 행이 있으면 온보딩 완료), `questions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
+- 오늘의 표현: `seed/expressions.csv`. 날짜로 하나를 고른다(모든 사용자 같음, `services/expressions.py`). "써 봤어요"는 AI 계약에 없어서, 결과 콜백 때 받아쓰기에 그날 표현 문구가 있는지 백엔드가 보고 `attempts.used_expression_id`에 남긴다. 표현 예문 음성은 `frontend/public/audio/expressions/{id}.m4a` (`python -m app.tts`).
+- MVP 테이블: `users`, `profiles`(온보딩 값, 행이 있으면 온보딩 완료), `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
 - 화면 문구는 한국어 해요체로 쓰고, 죄책감을 주는 표현("못했어요", "부족해요")은 쓰지 않는다.
 
 ## 명령어
@@ -62,7 +63,8 @@ uv run uvicorn mock_ai:app --port 8100   # 가짜 AI (3초 뒤 프로토타입 �
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 uv run alembic revision --autogenerate -m "..." && uv run alembic upgrade head
 uv run python -m app.export_openapi  # API를 바꾸면 실행 → 프론트에서 npm run gen:api
-uv run python -m app.seed            # seed/questions.csv → questions (같은 id면 덮어씀)
+uv run python -m app.tts             # 질문·표현 음성 중 없는 것만 macOS say로 만든다
+uv run python -m app.seed            # seed/*.csv → questions, expressions (같은 id면 덮어씀)
 uv run python -m app.demo_reset      # 시연 전: 이름 '픽알', 프로필·기록·알 지우고(→ 온보딩부터) 지난 알 77개 넣음
 
 # 프론트 (frontend/)

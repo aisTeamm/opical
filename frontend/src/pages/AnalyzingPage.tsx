@@ -1,6 +1,7 @@
 // 분석 대기: 2초마다 상태를 묻고, 끝나면 결과 화면으로. 알은 제출할 때 이미 놓였다.
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { ExpressionTip } from '@/components/Expression'
 import { Nest } from '@/components/Nest'
 import { secondaryBtn } from '@/components/ui'
 import { useAttempt } from '@/features/practice/api'
@@ -60,11 +61,7 @@ export default function AnalyzingPage() {
         </>
       )}
 
-      <aside className="mt-[18px] w-full rounded-xl bg-soft px-4 py-3 text-left">
-        <small className="block text-[11px] font-bold text-sage">기다리는 동안 오늘의 표현</small>
-        <b className="font-num text-base font-black">Well, let me see…</b>
-        <p className="text-xs text-muted">답변 첫마디에 um 대신 생각할 시간을 벌 때</p>
-      </aside>
+      <ExpressionTip label="기다리는 동안 오늘의 표현" withMeaning />
 
       {/* 결과 화면까지 이어지도록 평소에는 나가는 버튼이 없다. 실패했거나 너무 오래 걸릴 때만 */}
       {(failed || slow) && (

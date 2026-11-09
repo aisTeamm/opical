@@ -46,3 +46,4 @@ class AttemptOut(BaseModel):
     audio_url: str | None  # 내 녹음 다시 듣기 (presigned GET)
     result: AnalyzeResult | None  # AI 결과 그대로 (status가 done일 때)
     error_code: str | None
+    used_today_expression: bool  # 그날의 오늘의 표현을 답변에서 썼는지
