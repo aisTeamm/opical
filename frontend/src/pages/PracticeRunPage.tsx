@@ -3,7 +3,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router'
-import { backBtn, card, cta, smallBtn } from '@/components/ui'
+import { BackButton } from '@/components/Page'
+import { card, cta, smallBtn } from '@/components/ui'
 import {
   createAttempt,
   submitAttempt,
@@ -134,9 +135,7 @@ export default function PracticeRunPage() {
   return (
     <div className="min-h-full px-[22px] pb-10 pt-6">
       <header className="mb-3.5 flex min-h-10 items-center gap-2.5">
-        <button onClick={() => navigate(mode === 'today' ? '/' : '/practice')} aria-label="뒤로" className={backBtn}>
-          ‹
-        </button>
+        <BackButton onClick={() => navigate(mode === 'today' ? '/' : '/practice')} label="뒤로" />
         <b className="text-[19px] font-black">{TITLE[mode]}</b>
         <span className="ml-auto rounded-full bg-soft px-3 py-1.5 text-xs font-bold">
           {mode === 'today' ? `${q.topic} · ${q.type}` : `${q.type} · ${q.topic}`}

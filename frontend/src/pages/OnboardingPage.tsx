@@ -3,8 +3,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { ProfileOut, SurveyTopic, TargetLevel } from '@/api/types'
-import { Chip } from '@/components/Page'
-import { backBtn, card, cta } from '@/components/ui'
+import { BackButton, Chip } from '@/components/Page'
+import { card, cta } from '@/components/ui'
 import { useAuthStore } from '@/features/auth/store'
 import { saveProfile, useProfile } from '@/features/practice/api'
 
@@ -87,9 +87,7 @@ function Steps({ name, saved, onDone }: StepsProps) {
     <section className="flex min-h-dvh flex-col px-[22px] pb-8 pt-6">
       <header className="mb-6 flex min-h-10 items-center gap-2.5">
         {step > 0 && (
-          <button onClick={() => setStep(step - 1)} aria-label="이전" className={backBtn}>
-            ‹
-          </button>
+          <BackButton onClick={() => setStep(step - 1)} label="이전" />
         )}
         <span className="ml-auto flex gap-1.5" aria-label={`${step + 1} / 4단계`}>
           {[0, 1, 2, 3].map((i) => (

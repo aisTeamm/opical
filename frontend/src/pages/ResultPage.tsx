@@ -2,8 +2,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { AnalyzeResult } from '@/api/types'
-import { SectionTitle } from '@/components/Page'
-import { backBtn, card, secondaryBtn } from '@/components/ui'
+import { BackButton, SectionTitle } from '@/components/Page'
+import { card, secondaryBtn } from '@/components/ui'
 import { useAttempt } from '@/features/practice/api'
 import { buildPieces, compareText, LEVEL_LABEL, levelOf, type Level } from '@/lib/transcript'
 
@@ -28,9 +28,7 @@ export default function ResultPage() {
   return (
     <div className="min-h-full px-[22px] pb-10 pt-6">
       <header className="mb-3.5 flex min-h-10 items-center gap-2.5">
-        <button onClick={() => navigate('/')} aria-label="홈으로" className={backBtn}>
-          ‹
-        </button>
+        <BackButton onClick={() => navigate('/')} label="홈으로" />
         <b className="text-[19px] font-black">{MODE_TITLE[data.mode] ?? '연습 결과'}</b>
       </header>
 

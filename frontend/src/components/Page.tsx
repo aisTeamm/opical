@@ -1,8 +1,23 @@
 // 여러 화면이 같이 쓰는 조각: 머리말, 섹션 제목, 칩, 작은 알
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { backBtn, card } from '@/components/ui'
+import { card } from '@/components/ui'
 import type { MOCK_QUESTIONS } from '@/features/demo/data'
+
+/** 둥근 뒤로 버튼. 글자(‹) 대신 SVG라 기준선과 상관없이 정가운데에 놓인다 */
+export function BackButton({ onClick, label = '뒤로' }: { onClick: () => void; label?: string }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      className={`${card} grid h-[38px] w-[38px] flex-none place-items-center rounded-full! text-ink`}
+    >
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden>
+        <path d="M15.5 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  )
+}
 
 export function PageHeader({ title, back = true, right }: { title: ReactNode; back?: boolean; right?: ReactNode }) {
   const navigate = useNavigate()
@@ -11,9 +26,7 @@ export function PageHeader({ title, back = true, right }: { title: ReactNode; ba
   return (
     <header className="mb-3.5 flex min-h-10 items-center gap-2.5">
       {back && (
-        <button onClick={goBack} aria-label="뒤로" className={backBtn}>
-          ‹
-        </button>
+        <BackButton onClick={goBack} />
       )}
       <b className="text-[19px] font-black">{title}</b>
       {right && <span className="ml-auto">{right}</span>}
