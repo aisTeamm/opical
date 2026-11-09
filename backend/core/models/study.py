@@ -16,7 +16,6 @@ class Study(TimestampMixin, Base):
     exam_date: Mapped[date | None] = mapped_column(Date)  # 없으면 "상시"
     capacity: Mapped[int]
     weekly_goal: Mapped[int]  # 주 며칠 알을 놓을지
-    share_mode: Mapped[str] = mapped_column(String(10))  # optional(원하는 사람만) | all
 
 
 class StudyMember(TimestampMixin, Base):

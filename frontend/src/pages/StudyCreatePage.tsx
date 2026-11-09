@@ -2,7 +2,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import type { StudyIn, TargetLevel } from '@/api/types'
+import type { TargetLevel } from '@/api/types'
 import { Chip, PageHeader } from '@/components/Page'
 import { cta } from '@/components/ui'
 import { createStudy } from '@/features/practice/api'
@@ -35,7 +35,6 @@ export default function StudyCreatePage() {
   const [examDate, setExamDate] = useState('')
   const [capacity, setCapacity] = useState(6)
   const [goal, setGoal] = useState(4)
-  const [share, setShare] = useState<StudyIn['share_mode']>('optional')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
 
@@ -49,7 +48,6 @@ export default function StudyCreatePage() {
         exam_date: examDate || null,
         capacity,
         weekly_goal: goal,
-        share_mode: share,
       })
       await queryClient.invalidateQueries({ queryKey: ['studies'] })
       navigate(`/studies/${s.id}`, { replace: true })
@@ -78,13 +76,7 @@ export default function StudyCreatePage() {
         주간 인증 목표 <small className="ml-1.5 font-normal text-muted">그날 알을 놓으면 자동 인증</small>
       </p>
       <Pick items={[3, 4, 5]} value={goal} onPick={setGoal} show={(n) => `주 ${n}일`} />
-      <p className={label}>답변 공유</p>
-      <Pick<StudyIn['share_mode']>
-        items={['optional', 'all']}
-        value={share}
-        onPick={setShare}
-        show={(v) => (v === 'optional' ? '원하는 사람만' : '모두 공유')}
-      />
+      <p className="mt-3 text-[11.5px] text-muted">녹음 답변은 스터디에 공유되지 않아요. 알(연습한 날)만 보여요.</p>
       <button className={`${cta} mt-4`} disabled={name.trim().length < 2 || saving} onClick={() => void submit()}>
         {saving ? '만드는 중…' : '스터디 만들기'}
       </button>

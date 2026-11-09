@@ -1,4 +1,4 @@
-// 스터디 공용 조각: 멤버별 이번 주 알
+// 스터디 공용 조각: 멤버별 이번 주 알과 주간 목표 달성
 import type { MemberWeek } from '@/api/types'
 import { Avatar, MiniEgg } from '@/components/Page'
 
@@ -28,14 +28,14 @@ export function MemberNests({ members }: { members: MemberWeek[] }) {
   )
 }
 
-/** 상세: 한 줄에 한 명 */
-export function MemberRows({ members }: { members: MemberWeek[] }) {
+/** 상세: 한 줄에 한 명. 알 개수 / 주간 목표, 채우면 "달성" */
+export function MemberRows({ members, goal }: { members: MemberWeek[]; goal: number }) {
   return (
     <>
       {members.map((m) => (
         <div
           key={m.user_id}
-          className="grid grid-cols-[32px_56px_1fr_auto] items-center gap-2 border-b border-dashed border-line py-2 last:border-0"
+          className="grid grid-cols-[32px_56px_1fr_auto_auto] items-center gap-2 border-b border-dashed border-line py-2 last:border-0"
         >
           <Avatar name={m.name} />
           <b className="truncate text-[13.5px]">
@@ -45,7 +45,14 @@ export function MemberRows({ members }: { members: MemberWeek[] }) {
           <span className="flex flex-wrap gap-[3px]">
             <Eggs n={m.eggs_this_week} size={14} />
           </span>
-          {m.today && <em className="text-[11px] font-bold not-italic text-[#3e8a6e]">오늘 ✓</em>}
+          <em className="text-[11px] font-bold not-italic text-[#3e8a6e]">{m.today ? '오늘 ✓' : ''}</em>
+          <span
+            className={`min-w-11 rounded-full px-2 py-0.5 text-center font-num text-[11px] font-black ${
+              m.eggs_this_week >= goal ? 'bg-sage text-white' : 'bg-soft text-muted'
+            }`}
+          >
+            {m.eggs_this_week >= goal ? '달성' : `${m.eggs_this_week}/${goal}`}
+          </span>
         </div>
       ))}
     </>

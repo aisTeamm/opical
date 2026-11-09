@@ -1,5 +1,4 @@
 from datetime import date
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -12,7 +11,6 @@ class StudyIn(BaseModel):
     exam_date: date | None
     capacity: int = Field(ge=2, le=10)
     weekly_goal: int = Field(ge=1, le=7)
-    share_mode: Literal["optional", "all"]
 
 
 class MemberWeek(BaseModel):
@@ -30,7 +28,6 @@ class StudyOut(BaseModel):
     exam_date: date | None
     capacity: int
     weekly_goal: int
-    share_mode: str
     member_count: int
     is_member: bool
     members: list[MemberWeek]  # 멤버일 때만 채운다 (모집 중 목록에서는 빈 목록)

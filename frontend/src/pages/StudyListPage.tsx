@@ -49,13 +49,17 @@ export default function StudyListPage() {
       )}
       {data?.mine.map((s) => {
         const me = s.members.find((m) => m.is_me)
+        const achieved = s.members.filter((m) => m.eggs_this_week >= s.weekly_goal).length
         return (
           <Link key={s.id} to={`/studies/${s.id}`} className={`${card} mb-3.5 block px-4 py-3.5`}>
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <b className="text-[17px]">{s.name}</b>
               <Chip>목표 {s.target_level}</Chip>
             </div>
-            <p className="text-[11.5px] text-muted">이번 주 · 주 {s.weekly_goal}일 목표</p>
+            <p className="text-[11.5px] text-muted">
+              이번 주 · 주 {s.weekly_goal}일 목표 · 달성 {achieved}/{s.member_count}명
+              {me && ` · 나 ${Math.min(me.eggs_this_week, s.weekly_goal)}/${s.weekly_goal}일`}
+            </p>
             <MemberNests members={s.members} />
             <p className="mt-2.5 text-[12.5px] font-bold text-[#3e8a6e]">
               {me?.today ? '오늘 연습해서 자동으로 인증됐어요' : '오늘 알을 놓으면 자동으로 인증돼요'}

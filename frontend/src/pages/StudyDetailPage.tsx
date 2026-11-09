@@ -1,4 +1,4 @@
-// 스터디 상세: 멤버별 이번 주 알, 오늘 인증(알을 놓은 멤버). 댓글·답변 공유는 1차 시연 뒤에
+// 스터디 상세: 멤버별 이번 주 알과 주간 목표 달성, 오늘 인증(알을 놓은 멤버). 녹음 답변은 공유하지 않는다
 import { useParams } from 'react-router'
 import { Avatar, Chip, PageHeader, SectionTitle } from '@/components/Page'
 import { MemberRows } from '@/components/Study'
@@ -13,6 +13,7 @@ export default function StudyDetailPage() {
   if (isPending) return <p className="p-10 text-center text-muted">불러오는 중…</p>
   if (!s) return <p className="p-10 text-center text-muted">스터디를 찾을 수 없어요</p>
   const certified = s.members.filter((m) => m.today)
+  const achieved = s.members.filter((m) => m.eggs_this_week >= s.weekly_goal).length
 
   return (
     <section>
@@ -22,9 +23,11 @@ export default function StudyDetailPage() {
       <div className={`${card} px-4 py-3.5`}>
         <div className="mb-1.5 flex items-center justify-between">
           <b className="text-[17px]">이번 주 알</b>
-          <span className="text-[11.5px] text-muted">주 {s.weekly_goal}일 목표</span>
+          <span className="text-[11.5px] text-muted">
+            주 {s.weekly_goal}일 목표 · <b className="text-sage">달성 {achieved}명</b>
+          </span>
         </div>
-        <MemberRows members={s.members} />
+        <MemberRows members={s.members} goal={s.weekly_goal} />
       </div>
 
       <SectionTitle hint="그날 알을 놓으면 자동으로 올라가요">오늘 인증</SectionTitle>

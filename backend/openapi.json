@@ -2869,14 +2869,6 @@
             "maximum": 7.0,
             "minimum": 1.0,
             "title": "Weekly Goal"
-          },
-          "share_mode": {
-            "type": "string",
-            "enum": [
-              "optional",
-              "all"
-            ],
-            "title": "Share Mode"
           }
         },
         "type": "object",
@@ -2885,8 +2877,7 @@
           "target_level",
           "exam_date",
           "capacity",
-          "weekly_goal",
-          "share_mode"
+          "weekly_goal"
         ],
         "title": "StudyIn"
       },
@@ -2948,10 +2939,6 @@
             "type": "integer",
             "title": "Weekly Goal"
           },
-          "share_mode": {
-            "type": "string",
-            "title": "Share Mode"
-          },
           "member_count": {
             "type": "integer",
             "title": "Member Count"
@@ -2976,7 +2963,6 @@
           "exam_date",
           "capacity",
           "weekly_goal",
-          "share_mode",
           "member_count",
           "is_member",
           "members"

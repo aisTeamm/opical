@@ -794,11 +794,6 @@ export interface components {
             capacity: number;
             /** Weekly Goal */
             weekly_goal: number;
-            /**
-             * Share Mode
-             * @enum {string}
-             */
-            share_mode: "optional" | "all";
         };
         /** StudyList */
         StudyList: {
@@ -821,8 +816,6 @@ export interface components {
             capacity: number;
             /** Weekly Goal */
             weekly_goal: number;
-            /** Share Mode */
-            share_mode: string;
             /** Member Count */
             member_count: number;
             /** Is Member */

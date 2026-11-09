@@ -1,4 +1,5 @@
-"""스터디: 목록·만들기·참여·상세(멤버별 이번 주 알). 피드·댓글·답변 공유는 1차 시연 뒤에."""
+"""스터디: 목록·만들기·참여·상세(멤버별 이번 주 알, 주간 목표 달성).
+녹음 답변은 스터디에 공유하지 않는다 (모르는 사람끼리 목소리를 듣는 부담, 개인정보)."""
 
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -64,7 +65,6 @@ def to_out(db: Session, s: Study, me: int, today: date, with_members: bool) -> S
         exam_date=s.exam_date,
         capacity=s.capacity,
         weekly_goal=s.weekly_goal,
-        share_mode=s.share_mode,
         member_count=member_count or 0,
         is_member=is_member,
         members=member_weeks(db, s.id, me, today) if with_members else [],

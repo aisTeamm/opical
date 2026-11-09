@@ -83,7 +83,7 @@ def seed_studies(db: Session, user: User, today: date) -> None:
 
     for name, owner, level, exam, cap, goal, members in DEMO_STUDIES:
         s = Study(owner_id=people[owner].id, name=name, target_level=level, exam_date=exam,
-                  capacity=cap, weekly_goal=goal, share_mode="optional")  # fmt: skip
+                  capacity=cap, weekly_goal=goal)  # fmt: skip
         db.add(s)
         db.flush()
         db.add_all(StudyMember(study_id=s.id, user_id=people[m].id) for m in members)
