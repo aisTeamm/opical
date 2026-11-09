@@ -1,5 +1,5 @@
 // AI 받아쓰기(words) → "내 답변" 조각: 보통 단어, 필러(회색), 3초 넘게 멈춘 곳(…), 고칠 곳(밑줄)
-import type { Correction, Word } from '@/api/types'
+import type { AnalyzeResult, Correction, Word } from '@/api/types'
 
 export type Piece =
   | { kind: 'word'; text: string; fix: number | null } // fix = corrections 번호
@@ -28,6 +28,15 @@ function locate(words: Word[], fillerAt: boolean[], corrections: Correction[]): 
     }
   })
   return fixAt
+}
+
+/** 단어별 시간이 없으면(OpenAI 받아쓰기 모델) 받아쓰기 문장을 단어로 나눠 쓴다. 이때 멈춤(…)은 표시하지 않는다 */
+export function wordsOf(transcript: AnalyzeResult['transcript']): Word[] {
+  if (transcript.words.length) return transcript.words
+  return transcript.text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => ({ word, start: 0, end: 0, accuracy: null }))
 }
 
 /** 같은 고칠 곳에 속한 이웃 단어는 한 조각으로 합친다 (밑줄 하나) */

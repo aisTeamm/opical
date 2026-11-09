@@ -1,5 +1,5 @@
 import type { Correction, Word } from '@/api/types'
-import { buildPieces, compareText, levelOf } from '@/lib/transcript'
+import { buildPieces, compareText, levelOf, wordsOf } from '@/lib/transcript'
 
 const w = (word: string, start: number): Word => ({ word, start, end: start + 0.3, accuracy: null })
 const fix = (original: string): Correction => ({ original, corrected: '-', category: 'grammar', explanation: '-' })
@@ -18,6 +18,15 @@ describe('buildPieces', () => {
     const words = [w('run', 0), w('and', 0.4), w('run', 0.8)]
     const pieces = buildPieces(words, [fix('run'), fix('run'), fix('swim')])
     expect(pieces.map((p) => (p.kind === 'word' ? p.fix : 'x'))).toEqual([0, null, 1])
+  })
+})
+
+describe('wordsOf', () => {
+  it('단어별 시간이 없으면 받아쓰기 문장으로 필러·밑줄을 그린다', () => {
+    const words = wordsOf({ text: 'Well, um, it have big windows.', words: [] })
+    const pieces = buildPieces(words, [fix('It have big windows.')])
+    expect(pieces.map((p) => p.kind)).toEqual(['word', 'filler', 'word'])
+    expect(pieces[2]).toEqual({ kind: 'word', text: 'it have big windows.', fix: 0 })
   })
 })
 
