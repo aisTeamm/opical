@@ -44,3 +44,14 @@ def test_profile_validation() -> None:
         ProfileIn(**ok, survey_topics=["카페", "헬스"])
     with pytest.raises(ValidationError):  # 목록에 없는 주제
         ProfileIn(**ok, survey_topics=["카페", "헬스", "게임"])
+
+
+def test_record_note_prefers_first_weakness() -> None:
+    from app.routers.records import _note
+
+    assert (
+        _note({"evaluation": {"summary": "요약", "weaknesses": ["고칠 점 1", "고칠 점 2"]}})
+        == "고칠 점 1"
+    )
+    assert _note({"evaluation": {"summary": "요약", "weaknesses": []}}) == "요약"
+    assert _note({}) == ""

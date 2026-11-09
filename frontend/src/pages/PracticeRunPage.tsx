@@ -96,6 +96,7 @@ export default function PracticeRunPage() {
       queryClient.removeQueries({ queryKey: ['practice'] }) // 다음에 오면 다음 문항
       void queryClient.invalidateQueries({ queryKey: ['home'] })
       void queryClient.invalidateQueries({ queryKey: ['carton'] })
+      void queryClient.invalidateQueries({ queryKey: ['records'] })
       leaving.current = true
       navigate(`/analyze/${attempt.attempt_id}`, { replace: true })
     } catch (e) {

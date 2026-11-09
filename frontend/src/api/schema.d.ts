@@ -136,7 +136,8 @@ export interface paths {
         };
         /**
          * Type Question
-         * @description 유형 안에서 1문항. 지난번 다음 문항부터 돌고, 오늘 3번 다 한 문항은 건너뛴다.
+         * @description 유형 안에서 1문항. 오늘 덜 한 문항부터, 같으면 지난번 다음 문항부터.
+         *     오늘 3번 다 한 문항은 뺀다.
          */
         get: operations["type_question_api_v1_practice_type__qtype__get"];
         put?: never;
@@ -253,6 +254,23 @@ export interface paths {
          * @description 최근 14일 동안의 오늘의 표현 (최근 날짜부터)
          */
         get: operations["recent_expressions_api_v1_expressions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Records */
+        get: operations["records_api_v1_records_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -558,6 +576,34 @@ export interface components {
             text: string;
             /** Audio Url */
             audio_url: string | null;
+        };
+        /**
+         * RecordItem
+         * @description 기록 목록 한 줄 = 분석이 끝난 연습 한 번
+         */
+        RecordItem: {
+            /** Attempt Id */
+            attempt_id: string;
+            /** Mode */
+            mode: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Question Type */
+            question_type: string;
+            /** Question Topic */
+            question_topic: string;
+            /** Attempt No */
+            attempt_no: number;
+            /** Note */
+            note: string;
         };
         /** Scores */
         Scores: {
@@ -1365,6 +1411,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExpressionDay"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    records_api_v1_records_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordItem"][];
                 };
             };
             /** @description Bad Request */

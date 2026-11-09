@@ -10,6 +10,7 @@ import type {
   ProfileIn,
   ProfileOut,
   QuestionOut,
+  RecordItem,
   SubmitResponse,
 } from '@/api/types'
 import { request } from '@/lib/http'
@@ -58,6 +59,10 @@ export function useTodayExpression() {
 
 export function useExpressions() {
   return useQuery({ queryKey: ['expressions'], queryFn: () => request<ExpressionDay[]>('/expressions') })
+}
+
+export function useRecords() {
+  return useQuery({ queryKey: ['records'], queryFn: () => request<RecordItem[]>('/records') })
 }
 
 export function useCarton() {
