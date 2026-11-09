@@ -1,39 +1,24 @@
 [project]
 name = "opical-backend"
 version = "0.1.0"
-description = "OpicAL API (FastAPI on Lambda) + analysis worker"
+description = "OpicAL API (FastAPI)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.162",
-  "mangum>=0.22",
+  "uvicorn[standard]>=0.35",
   "pydantic-settings>=2.16",
-  "email-validator>=2.3",
-  "sqlalchemy>=2.0.40,<2.1",   # Data API 드라이버 호환을 위해 2.0.x 고정 (PRD D5, 10주 차 검증)
+  "sqlalchemy>=2.0.40,<2.1",
   "alembic>=1.16",
   "psycopg[binary]>=3.2",
   "pyjwt>=2.10",
-  "argon2-cffi>=25.1",
   "boto3>=1.40",
-  "pyyaml>=6.0",
-]
-
-[project.optional-dependencies]
-# 배포 환경 DB 연결 (RDS Data API). 로컬에서는 psycopg만 사용
-aws = ["sqlalchemy-aurora-data-api>=0.5"]
-# 분석 워커 전용 (컨테이너 이미지 Lambda). API Lambda 패키지에는 포함하지 않음
-worker = [
-  "azure-cognitiveservices-speech>=1.45",
-  "openai>=2.0",
-  "onnxruntime>=1.22",
-  "numpy>=2.0",
+  "httpx>=0.28",  # 카카오 API, AI 서버 호출
 ]
 
 [dependency-groups]
 dev = [
   "pytest>=8.4",
-  "httpx>=0.28",
   "ruff>=0.13",
-  "uvicorn[standard]>=0.35",
 ]
 
 [tool.uv]
@@ -42,6 +27,8 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# AI 팀원과 같은 파일을 복사해 쓰는 계약 파일이라 손대지 않는다
+extend-exclude = ["core/schemas/ai.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
@@ -52,5 +39,3 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-markers = ["external: 실제 Azure/OpenAI 호출 (기본 실행에서 제외: -m 'not external')"]
-addopts = "-m 'not external'"

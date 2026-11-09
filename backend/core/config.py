@@ -4,48 +4,37 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """환경 변수 (docs/CONTRIBUTING.md §7). 비밀 값은 서버에만 둔다."""
+    """환경 변수 (.env). 비밀 값은 서버에만 둔다."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    env: str = "local"  # local | dev | prod
+    env: str = "local"  # local | prod
 
-    # DB (PRD D5): 로컬 psycopg / 배포 RDS Data API
+    # Neon PostgreSQL 연결 주소 (sslmode=require 포함)
     database_url: str = "postgresql+psycopg://opical:opical@localhost:5432/opical"
-    aurora_cluster_arn: str | None = None
-    aurora_secret_arn: str | None = None
 
-    # 인증 (PRD D4, API.md §1-1)
+    # 인증: 카카오 로그인 후 우리 JWT만 쓴다 (refresh 없음, 만료되면 다시 로그인)
     jwt_secret: str = "change-me-in-.env"
-    jwt_access_ttl_sec: int = 1800
-    refresh_ttl_sec: int = 14 * 24 * 3600
-    refresh_cookie_name: str = "opical_rt"
-    cookie_secure: bool = False
-    allowed_origins: list[str] = ["http://localhost:5173"]
-    login_max_failures: int = 5
-    login_lock_sec: int = 15 * 60
+    jwt_ttl_sec: int = 7 * 24 * 3600
+    kakao_rest_api_key: str = ""
+    kakao_client_secret: str = ""
+    kakao_redirect_uri: str = "http://localhost:5173/auth/kakao"
 
-    # AWS
+    # AWS S3 (녹음 저장, AI 서버가 같은 버킷에서 읽음)
     aws_region: str = "ap-northeast-2"
-    aws_endpoint_url: str | None = None  # 로컬 LocalStack
-    s3_audio_bucket: str = "opical-audio-local"
-    sqs_analysis_queue_url: str | None = None
+    aws_access_key_id: str = ""
+    aws_secret_access_key: str = ""
+    s3_audio_bucket: str = "opical-audio"
     upload_url_ttl_sec: int = 300
     playback_url_ttl_sec: int = 3600
 
-    # 녹음 정책 (PRD D8)
-    max_recording_ms: int = 180_000
-    max_upload_bytes: int = 20 * 1024 * 1024
-
-    # 외부 API (worker 전용)
-    openai_api_key: str | None = None
-    azure_speech_key: str | None = None
-    azure_speech_region: str = "koreacentral"
-
-    # 지표 기준값 — 하드코딩 금지 (backend/CLAUDE.md)
-    hesitation_gap_sec: float = 3.0
-    mattr_window: int = 25
-    filler_like_gap_sec: float = 0.3
+    # AI 서버. 개발 중에는 가짜 AI(mock_ai.py, :8100), 진짜 AI는 ai_part 서버(:8200)
+    ai_base_url: str = "http://localhost:8100"
+    ai_api_key: str = ""  # 백엔드 → AI 호출 인증 (X-API-Key)
+    # AI가 결과를 돌려보낼 우리 주소. AI 서버도 노트북에서 띄우므로 localhost 그대로
+    callback_base_url: str = "http://localhost:8000"
+    # AI → 백엔드 콜백 인증. AI 서버(ai_part/.env)의 CALLBACK_TOKEN과 같은 값
+    callback_token: str = "local-dev-secret"
 
 
 @lru_cache

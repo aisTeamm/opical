@@ -1,0 +1,94 @@
+import { useQuery } from '@tanstack/react-query'
+import type {
+  AttemptOut,
+  CartonOut,
+  CreateAttemptRequest,
+  CreateAttemptResponse,
+  ExpressionDay,
+  ExpressionOut,
+  HomeOut,
+  ProfileIn,
+  ProfileOut,
+  QuestionOut,
+  RecordItem,
+  SubmitResponse,
+} from '@/api/types'
+import { request } from '@/lib/http'
+import { putWithRetry } from '@/lib/uploadQueue'
+
+export type RunMode = 'today' | 'type' | 'retry'
+
+/** 문항 진행 화면의 문항. today: 오늘의 연습, type: 유형(key) 안에서 1문항, retry: 같은 문항(key = 문항 id) */
+export function useRunQuestion(mode: RunMode, key = '') {
+  const path =
+    mode === 'today'
+      ? '/practice/today'
+      : mode === 'type'
+        ? `/practice/type/${encodeURIComponent(key)}`
+        : `/practice/question/${encodeURIComponent(key)}`
+  return useQuery({
+    queryKey: ['practice', mode, key],
+    queryFn: () => request<QuestionOut>(path),
+    staleTime: Infinity, // 화면에 있는 동안 문항이 바뀌지 않게. 제출하면 지운다
+    retry: false, // 하루 3번을 다 했으면(409) 다시 묻지 않는다
+  })
+}
+
+export const useTodayQuestion = () => useRunQuestion('today')
+
+export function useHome() {
+  return useQuery({ queryKey: ['home'], queryFn: () => request<HomeOut>('/home') })
+}
+
+/** 온보딩 전에는 프로필이 없으므로(404) enabled로 막는다 */
+export function useProfile(enabled = true) {
+  return useQuery({ queryKey: ['profile'], queryFn: () => request<ProfileOut>('/me/profile'), enabled })
+}
+
+export function saveProfile(body: ProfileIn): Promise<ProfileOut> {
+  return request<ProfileOut>('/me/profile', { method: 'PUT', body: JSON.stringify(body) })
+}
+
+export function useTodayExpression() {
+  return useQuery({
+    queryKey: ['expressions', 'today'],
+    queryFn: () => request<ExpressionOut>('/expressions/today'),
+    staleTime: Infinity,
+  })
+}
+
+export function useExpressions() {
+  return useQuery({ queryKey: ['expressions'], queryFn: () => request<ExpressionDay[]>('/expressions') })
+}
+
+export function useRecords() {
+  return useQuery({ queryKey: ['records'], queryFn: () => request<RecordItem[]>('/records') })
+}
+
+export function useCarton() {
+  return useQuery({ queryKey: ['carton'], queryFn: () => request<CartonOut>('/me/carton') })
+}
+
+/** 분석 중이면 2초마다 다시 묻는다 */
+export function useAttempt(id: string, poll = false) {
+  return useQuery({
+    queryKey: ['attempt', id],
+    queryFn: () => request<AttemptOut>(`/attempts/${id}`),
+    refetchInterval: (q) => (poll && q.state.data?.status === 'analyzing' ? 2000 : false),
+  })
+}
+
+export function createAttempt(body: CreateAttemptRequest): Promise<CreateAttemptResponse> {
+  return request<CreateAttemptResponse>('/attempts', { method: 'POST', body: JSON.stringify(body) })
+}
+
+export async function uploadRecording(attempt: CreateAttemptResponse, blob: Blob): Promise<void> {
+  await putWithRetry(attempt.upload_url, blob, { 'Content-Type': attempt.content_type })
+}
+
+export function submitAttempt(id: string, durationSec: number): Promise<SubmitResponse> {
+  return request<SubmitResponse>(`/attempts/${id}/submit`, {
+    method: 'POST',
+    body: JSON.stringify({ duration_sec: Math.round(durationSec * 10) / 10 }),
+  })
+}

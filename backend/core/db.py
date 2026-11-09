@@ -1,16 +1,10 @@
-"""DB 엔진/세션 (PRD D5).
-
-- 로컬: postgresql+psycopg (docker compose)
-- 배포: postgresql+auroradataapi (RDS Data API, Lambda는 VPC 밖)
-  `uv sync --extra aws` 필요. 커넥션 풀이 의미 없으므로 NullPool.
-"""
+"""DB 엔진/세션. Neon PostgreSQL (DATABASE_URL에 sslmode=require 포함)."""
 
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import NullPool
 
 from core.config import get_settings
 
@@ -21,18 +15,8 @@ _SessionLocal: sessionmaker[Session] | None = None
 def get_engine() -> Engine:
     global _engine, _SessionLocal
     if _engine is None:
-        s = get_settings()
-        if s.database_url.startswith("postgresql+auroradataapi"):
-            _engine = create_engine(
-                s.database_url,
-                poolclass=NullPool,
-                connect_args={
-                    "aurora_cluster_arn": s.aurora_cluster_arn,
-                    "secret_arn": s.aurora_secret_arn,
-                },
-            )
-        else:
-            _engine = create_engine(s.database_url, poolclass=NullPool, pool_pre_ping=True)
+        # Neon은 쉬는 동안 연결을 끊으므로 pre_ping으로 죽은 연결을 걸러낸다
+        _engine = create_engine(get_settings().database_url, pool_pre_ping=True, pool_recycle=300)
         _SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False)
     return _engine
 

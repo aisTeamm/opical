@@ -1,0 +1,15 @@
+id,type,text,meaning,example
+expr_001,롤플레이,I was wondering if,부드럽게 부탁할 때,I was wondering if we can bring a cake.
+expr_002,롤플레이,"Excuse me, could you tell me",정중하게 질문을 시작할 때,"Excuse me, could you tell me how long the flight takes?"
+expr_003,경험,It all started when,경험 이야기를 시작할 때,It all started when I lost my charger at a café.
+expr_004,공통,"Well, let me see",답변 첫마디에 um 대신 생각할 시간을 벌 때,"Well, let me see… There's a small café near my school."
+expr_005,공통,"Well, let me think",생각할 시간이 필요할 때,"Well, let me think… I usually go there on weekends."
+expr_006,묘사,What stands out the most is,가장 인상적인 점을 말할 때,What stands out the most is the big window.
+expr_007,경험,What I remember most is,경험의 느낌을 한 문장 더할 때,What I remember most is the sunset at the beach.
+expr_008,루틴,Once I'm done,다음 순서로 넘어갈 때,"Once I'm done with class, I go to the gym."
+expr_009,비교,Compared to the past,예전과 지금을 나눠 말할 때,"Compared to the past, cafés are much bigger now."
+expr_010,돌발,"I'm not really familiar with it, but",낯선 주제를 시작할 때,"I'm not really familiar with it, but I think people recycle a lot."
+expr_011,롤플레이,Thank you for your help,통화를 마무리할 때,Thank you for your help. Have a nice day.
+expr_012,자기소개,"These days, I'm really into",요즘 관심사를 말할 때,"These days, I'm really into baking."
+expr_013,묘사,It's the kind of place where,장소의 분위기를 설명할 때,It's the kind of place where you can relax.
+expr_014,루틴,After that,순서를 이어 갈 때,"After that, I take a shower and have dinner."

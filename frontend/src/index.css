@@ -1,13 +1,49 @@
 @import "tailwindcss";
 
+/* 세이지 테마 (opical_app_sage.html에서 뽑은 값) */
 @theme {
-  --color-brand-50: #fffbeb;
-  --color-brand-100: #fef3c7;
-  --color-brand-400: #fbbf24;
-  --color-brand-500: #f59e0b;
-  --color-brand-700: #b45309;
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --color-sage: #2b5d5c; /* 주 색: 버튼, 강조 */
+  --color-sage-deep: #2f6a68; /* 진행 막대, 녹음 고리 후반 */
+  --color-mint: #d3e9e7;
+  --color-paper: #f5f8f6; /* 화면 배경 */
+  --color-soft: #eef3f0; /* 안쪽 카드, 비활성 */
+  --color-track: #e6ece9; /* 고리·막대의 빈 부분 */
+  --color-line: #e1e9e5;
+  --color-ink: #22302e; /* 본문 */
+  --color-muted: #7f8c88;
+  --color-faint: #a3afab;
+  --color-good: #6db49a;
+  --color-alert: #e05d6f;
+  --font-sans: "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-num: "Nunito", "Noto Sans KR", sans-serif;
 }
 
-html, body, #root { height: 100%; }
-body { @apply bg-white text-gray-900 antialiased; }
+html, body { height: 100%; }
+/* 노트북 화면에서도 폰 너비로 보이게 가운데 430px로 둔다 */
+body { @apply bg-[#dce9e4] text-ink antialiased; }
+#root { @apply relative mx-auto min-h-dvh max-w-[430px] bg-paper; }
+
+@keyframes speak { 50% { height: 22px; } }
+
+/* 홈 다이얼: 판 30칸. --n = 지금 판에 놓인 알 개수 */
+.dial { position: relative; width: 218px; height: 218px; border-radius: 50%; background: #ffffffb8; box-shadow: 0 6px 20px rgba(43, 93, 92, .12); backdrop-filter: blur(3px); }
+.dial::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--color-sage-deep) calc(var(--n) / 30 * 100%), var(--color-track) 0);
+  -webkit-mask: repeating-conic-gradient(#000 0 11deg, #0000 11deg 12deg), radial-gradient(circle, #0000 95px, #000 96px);
+  -webkit-mask-composite: source-in;
+  mask: repeating-conic-gradient(#000 0 11deg, #0000 11deg 12deg) intersect, radial-gradient(circle, #0000 95px, #000 96px);
+}
+.dial-in { position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff, #f1f6f3); display: grid; place-items: center; }
+
+/* 알 놓기 연출 */
+.egg-drop { animation: egg-drop .9s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes egg-drop {
+  0% { transform: translateY(-120px); opacity: 0; }
+  40% { opacity: 1; }
+  70% { transform: translateY(4px) scale(1.04, .94); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

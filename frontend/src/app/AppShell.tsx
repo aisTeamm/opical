@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 
-// UI_SPEC §0-1: PC 왼쪽 사이드바 / 모바일 하단 탭 (홈 · 연습 · 기록 · 스터디 · MY)
+// 하단 탭바 (홈 · 연습 · 기록 · 스터디 · MY). 문항 진행·분석 대기 화면은 탭바 없이 쓴다.
 const TABS = [
   { to: '/', label: '홈', end: true },
   { to: '/practice', label: '연습' },
@@ -10,27 +10,15 @@ const TABS = [
 ] as const
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  isActive ? 'font-semibold text-brand-700' : 'text-gray-500 hover:text-gray-900'
+  `px-3 py-2 text-[13px] ${isActive ? 'font-black text-sage' : 'font-bold text-faint'}`
 
 export function AppShell() {
   return (
-    <div className="min-h-full lg:flex">
-      <aside className="hidden w-60 shrink-0 border-r border-gray-200 p-6 lg:block">
-        <p className="mb-8 text-xl font-bold">오픽알</p>
-        <nav className="flex flex-col gap-4">
-          {TABS.map((t) => (
-            <NavLink key={t.to} to={t.to} end={'end' in t} className={linkClass}>
-              {t.label}
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
-
-      <main className="mx-auto w-full max-w-[960px] px-4 pb-20 pt-6 md:px-6 lg:pb-6">
+    <div className="min-h-full">
+      <main className="px-[22px] pb-28 pt-6">
         <Outlet />
       </main>
-
-      <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-gray-200 bg-white py-3 lg:hidden">
+      <nav className="fixed bottom-0 left-1/2 flex w-full max-w-[430px] -translate-x-1/2 justify-around border-t border-line bg-white px-2 pb-5 pt-2.5">
         {TABS.map((t) => (
           <NavLink key={t.to} to={t.to} end={'end' in t} className={linkClass}>
             {t.label}

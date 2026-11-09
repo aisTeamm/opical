@@ -1,0 +1,27 @@
+[
+  {
+    "id": "q1",
+    "type": "self_intro",
+    "text": "Let's start the interview now. Tell me a little bit about yourself."
+  },
+  {
+    "id": "q2",
+    "type": "description",
+    "text": "You indicated in the survey that you live in an apartment. Describe your home to me. What does it look like? How many rooms are there?"
+  },
+  {
+    "id": "q3",
+    "type": "past_experience",
+    "text": "Tell me about a memorable trip you took. Where did you go, who did you go with, and what happened that made it so memorable?"
+  },
+  {
+    "id": "q4",
+    "type": "roleplay_ask",
+    "text": "I'd like to give you a situation and ask you to act it out. You want to join a new gym near your home. Call the gym and ask three or four questions about it."
+  },
+  {
+    "id": "q5",
+    "type": "comparison",
+    "text": "Compare the way people listened to music when you were young with the way they listen to music now. What has changed, and why do you think it changed?"
+  }
+]

@@ -7,7 +7,6 @@
   ],
   "ignorePatterns": [
     "src/api/schema.d.ts",
-    "public/mockServiceWorker.js",
     "dist"
   ],
   "rules": {

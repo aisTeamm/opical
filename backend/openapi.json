@@ -46,22 +46,682 @@
         }
       }
     },
-    "/api/v1/auth/signup": {
+    "/api/v1/auth/kakao": {
       "post": {
         "tags": [
           "auth"
         ],
-        "summary": "Signup",
-        "operationId": "signup_api_v1_auth_signup_post",
+        "summary": "Kakao Login",
+        "operationId": "kakao_login_api_v1_auth_kakao_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SignupRequest"
+                "$ref": "#/components/schemas/KakaoLoginRequest"
               }
             }
           },
           "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get Me",
+        "operationId": "get_me_api_v1_me_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserMe"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/profile": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get Profile",
+        "operationId": "get_profile_api_v1_me_profile_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Put Profile",
+        "description": "온보딩을 마칠 때, 그리고 나중에 내 정보를 고칠 때.",
+        "operationId": "put_profile_api_v1_me_profile_put",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/home": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Home",
+        "operationId": "home_api_v1_home_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/carton": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Carton",
+        "operationId": "carton_api_v1_me_carton_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartonOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/today": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "Today Question",
+        "operationId": "today_question_api_v1_practice_today_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/type/{qtype}": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "Type Question",
+        "description": "유형 안에서 1문항. 오늘 덜 한 문항부터, 같으면 지난번 다음 문항부터.\n오늘 3번 다 한 문항은 뺀다.",
+        "operationId": "type_question_api_v1_practice_type__qtype__get",
+        "parameters": [
+          {
+            "name": "qtype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Qtype"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/question/{question_id}": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "One Question",
+        "description": "다시 해보기에서 같은 문항을 다시 불러온다.",
+        "operationId": "one_question_api_v1_practice_question__question_id__get",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Question Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/attempts": {
+      "post": {
+        "tags": [
+          "attempts"
+        ],
+        "summary": "Create Attempt",
+        "operationId": "create_attempt_api_v1_attempts_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttemptRequest"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
@@ -69,30 +729,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthResponse"
+                  "$ref": "#/components/schemas/CreateAttemptResponse"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Bad Request"
           },
           "401": {
-            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Unauthorized"
           },
           "422": {
             "description": "Validation Error",
@@ -107,22 +767,50 @@
         }
       }
     },
-    "/api/v1/auth/login": {
+    "/api/v1/attempts/{attempt_id}/submit": {
       "post": {
         "tags": [
-          "auth"
+          "attempts"
         ],
-        "summary": "Login",
-        "operationId": "login_api_v1_auth_login_post",
+        "summary": "Submit Attempt",
+        "description": "업로드가 끝났다는 신호. 알은 여기서 준다 (AI 결과를 기다리지 않음).",
+        "operationId": "submit_attempt_api_v1_attempts__attempt_id__submit_post",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
+                "$ref": "#/components/schemas/SubmitRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -130,30 +818,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthResponse"
+                  "$ref": "#/components/schemas/SubmitResponse"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Bad Request"
           },
           "401": {
-            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Unauthorized"
           },
           "422": {
             "description": "Validation Error",
@@ -168,167 +856,287 @@
         }
       }
     },
-    "/api/v1/auth/refresh": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Refresh",
-        "operationId": "refresh_api_v1_auth_refresh_post",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TokenResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/logout": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Logout",
-        "operationId": "logout_api_v1_auth_logout_post",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/users/me": {
+    "/api/v1/attempts/{attempt_id}": {
       "get": {
         "tags": [
-          "users"
+          "attempts"
         ],
-        "summary": "Get Me",
-        "operationId": "get_me_api_v1_users_me_get",
+        "summary": "Get Attempt",
+        "description": "분석 대기 화면이 2초마다 부른다.",
+        "operationId": "get_attempt_api_v1_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserMe"
+                  "$ref": "#/components/schemas/AttemptOut"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Bad Request"
           },
           "401": {
-            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
           }
         }
-      },
-      "patch": {
+      }
+    },
+    "/api/v1/expressions/today": {
+      "get": {
         "tags": [
-          "users"
+          "expressions"
         ],
-        "summary": "Update Me",
-        "operationId": "update_me_api_v1_users_me_patch",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserUpdateRequest"
-              }
+        "summary": "Today Expression",
+        "operationId": "today_expression_api_v1_expressions_today_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserMe"
+                  "$ref": "#/components/schemas/ExpressionOut"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expressions": {
+      "get": {
+        "tags": [
+          "expressions"
+        ],
+        "summary": "Recent Expressions",
+        "description": "최근 14일 동안의 오늘의 표현 (최근 날짜부터)",
+        "operationId": "recent_expressions_api_v1_expressions_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExpressionDay"
+                  },
+                  "title": "Response Recent Expressions Api V1 Expressions Get"
                 }
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "400": {
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/records": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Records",
+        "operationId": "records_api_v1_records_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecordItem"
+                  },
+                  "title": "Response Records Api V1 Records Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
           },
           "422": {
             "description": "Validation Error",
@@ -346,6 +1154,150 @@
   },
   "components": {
     "schemas": {
+      "AnalyzeResult": {
+        "properties": {
+          "transcript": {
+            "$ref": "#/components/schemas/Transcript"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "pronunciation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pronunciation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluation": {
+            "$ref": "#/components/schemas/Evaluation"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "type": "array",
+            "title": "Corrections",
+            "default": []
+          },
+          "model_answer": {
+            "$ref": "#/components/schemas/ModelAnswer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript",
+          "metrics",
+          "evaluation",
+          "model_answer"
+        ],
+        "title": "AnalyzeResult"
+      },
+      "AttemptOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "analyzing",
+              "done",
+              "failed",
+              "canceled"
+            ],
+            "title": "Status"
+          },
+          "attempt_no": {
+            "type": "integer",
+            "title": "Attempt No"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousTry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "$ref": "#/components/schemas/QuestionOut"
+          },
+          "duration_sec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Sec"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalyzeResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "used_today_expression": {
+            "type": "boolean",
+            "title": "Used Today Expression"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "status",
+          "attempt_no",
+          "previous",
+          "question",
+          "duration_sec",
+          "audio_url",
+          "result",
+          "error_code",
+          "used_today_expression"
+        ],
+        "title": "AttemptOut"
+      },
       "AuthResponse": {
         "properties": {
           "access_token": {
@@ -363,16 +1315,151 @@
             "title": "Expires In"
           },
           "user": {
-            "$ref": "#/components/schemas/UserSummary"
+            "$ref": "#/components/schemas/UserMe"
+          },
+          "is_new": {
+            "type": "boolean",
+            "title": "Is New"
           }
         },
         "type": "object",
         "required": [
           "access_token",
           "expires_in",
-          "user"
+          "user",
+          "is_new"
         ],
         "title": "AuthResponse"
+      },
+      "CartonOut": {
+        "properties": {
+          "eggs": {
+            "items": {
+              "$ref": "#/components/schemas/EggOut"
+            },
+            "type": "array",
+            "title": "Eggs"
+          },
+          "shelf": {
+            "items": {
+              "$ref": "#/components/schemas/ShelfCarton"
+            },
+            "type": "array",
+            "title": "Shelf"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eggs",
+          "shelf"
+        ],
+        "title": "CartonOut"
+      },
+      "Correction": {
+        "properties": {
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "corrected": {
+            "type": "string",
+            "title": "Corrected"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "grammar",
+              "vocabulary",
+              "expression"
+            ],
+            "title": "Category"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "original",
+          "corrected",
+          "category",
+          "explanation"
+        ],
+        "title": "Correction"
+      },
+      "CreateAttemptRequest": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "today",
+              "type",
+              "retry"
+            ],
+            "title": "Mode"
+          },
+          "question_id": {
+            "type": "string",
+            "title": "Question Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "question_id"
+        ],
+        "title": "CreateAttemptRequest"
+      },
+      "CreateAttemptResponse": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "title": "Attempt Id"
+          },
+          "upload_url": {
+            "type": "string",
+            "title": "Upload Url"
+          },
+          "content_type": {
+            "type": "string",
+            "const": "audio/wav",
+            "title": "Content Type",
+            "default": "audio/wav"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "upload_url"
+        ],
+        "title": "CreateAttemptResponse"
+      },
+      "EggOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "stamp_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stamp Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "stamp_level"
+        ],
+        "title": "EggOut"
       },
       "ErrorBody": {
         "properties": {
@@ -415,22 +1502,131 @@
           "error"
         ],
         "title": "ErrorResponse",
-        "description": "docs/API.md §0-1 공통 에러 형식."
+        "description": "공통 에러 형식."
       },
-      "Grade": {
-        "type": "string",
-        "enum": [
-          "NL",
-          "NM",
-          "NH",
-          "IL",
-          "IM1",
-          "IM2",
-          "IM3",
-          "IH",
-          "AL"
+      "Evaluation": {
+        "properties": {
+          "estimated_level": {
+            "$ref": "#/components/schemas/OpicLevel"
+          },
+          "scores": {
+            "$ref": "#/components/schemas/Scores"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths",
+            "default": []
+          },
+          "weaknesses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Weaknesses",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimated_level",
+          "scores",
+          "summary"
         ],
-        "title": "Grade"
+        "title": "Evaluation"
+      },
+      "ExpressionDay": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "example": {
+            "type": "string",
+            "title": "Example"
+          },
+          "audio_url": {
+            "type": "string",
+            "title": "Audio Url"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "used": {
+            "type": "boolean",
+            "title": "Used"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "text",
+          "meaning",
+          "example",
+          "audio_url",
+          "date",
+          "used"
+        ],
+        "title": "ExpressionDay"
+      },
+      "ExpressionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "example": {
+            "type": "string",
+            "title": "Example"
+          },
+          "audio_url": {
+            "type": "string",
+            "title": "Audio Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "text",
+          "meaning",
+          "example",
+          "audio_url"
+        ],
+        "title": "ExpressionOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -463,241 +1659,529 @@
         ],
         "title": "HealthResponse"
       },
-      "LoginRequest": {
+      "HomeOut": {
         "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "password": {
-            "type": "string",
-            "title": "Password"
-          }
-        },
-        "type": "object",
-        "required": [
-          "email",
-          "password"
-        ],
-        "title": "LoginRequest"
-      },
-      "SignupConsents": {
-        "properties": {
-          "terms": {
+          "egg_today": {
             "type": "boolean",
-            "title": "Terms"
+            "title": "Egg Today"
           },
-          "privacy": {
+          "egg_new": {
             "type": "boolean",
-            "title": "Privacy"
+            "title": "Egg New"
           },
-          "azure_transfer": {
-            "type": "boolean",
-            "title": "Azure Transfer"
-          },
-          "openai_transfer": {
-            "type": "boolean",
-            "title": "Openai Transfer"
-          },
-          "research": {
-            "type": "boolean",
-            "title": "Research",
-            "default": false
-          }
-        },
-        "type": "object",
-        "required": [
-          "terms",
-          "privacy",
-          "azure_transfer",
-          "openai_transfer"
-        ],
-        "title": "SignupConsents"
-      },
-      "SignupRequest": {
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 8,
-            "title": "Password"
-          },
-          "nickname": {
-            "type": "string",
-            "maxLength": 12,
-            "minLength": 2,
-            "title": "Nickname"
-          },
-          "consents": {
-            "$ref": "#/components/schemas/SignupConsents"
-          },
-          "consent_version": {
-            "type": "string",
-            "title": "Consent Version"
-          }
-        },
-        "type": "object",
-        "required": [
-          "email",
-          "password",
-          "nickname",
-          "consents",
-          "consent_version"
-        ],
-        "title": "SignupRequest"
-      },
-      "TokenResponse": {
-        "properties": {
-          "access_token": {
-            "type": "string",
-            "title": "Access Token"
-          },
-          "token_type": {
-            "type": "string",
-            "const": "Bearer",
-            "title": "Token Type",
-            "default": "Bearer"
-          },
-          "expires_in": {
+          "carton_count": {
             "type": "integer",
-            "title": "Expires In"
+            "title": "Carton Count"
+          },
+          "carton_full": {
+            "type": "boolean",
+            "title": "Carton Full"
           }
         },
         "type": "object",
         "required": [
-          "access_token",
-          "expires_in"
+          "egg_today",
+          "egg_new",
+          "carton_count",
+          "carton_full"
         ],
-        "title": "TokenResponse"
+        "title": "HomeOut"
+      },
+      "KakaoLoginRequest": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "KakaoLoginRequest"
+      },
+      "Metrics": {
+        "properties": {
+          "duration_sec": {
+            "type": "number",
+            "title": "Duration Sec"
+          },
+          "word_count": {
+            "type": "integer",
+            "title": "Word Count"
+          },
+          "wpm": {
+            "type": "number",
+            "title": "Wpm"
+          },
+          "pause_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Pause Ratio"
+          },
+          "long_pause_count": {
+            "type": "integer",
+            "title": "Long Pause Count"
+          },
+          "filler_count": {
+            "type": "integer",
+            "title": "Filler Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "duration_sec",
+          "word_count",
+          "wpm",
+          "pause_ratio",
+          "long_pause_count",
+          "filler_count"
+        ],
+        "title": "Metrics"
+      },
+      "ModelAnswer": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "level": {
+            "$ref": "#/components/schemas/OpicLevel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "level"
+        ],
+        "title": "ModelAnswer"
+      },
+      "OpicLevel": {
+        "type": "string",
+        "enum": [
+          "NL",
+          "NM",
+          "NH",
+          "IL",
+          "IM1",
+          "IM2",
+          "IM3",
+          "IH",
+          "AL"
+        ],
+        "title": "OpicLevel"
+      },
+      "PreviousTry": {
+        "properties": {
+          "filler_count": {
+            "type": "integer",
+            "title": "Filler Count"
+          },
+          "fix_count": {
+            "type": "integer",
+            "title": "Fix Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filler_count",
+          "fix_count"
+        ],
+        "title": "PreviousTry",
+        "description": "같은 문항을 오늘 직전에 시도한 결과 요약 (다시 해보기 비교 한 줄용)"
+      },
+      "ProfileIn": {
+        "properties": {
+          "target_level": {
+            "type": "string",
+            "enum": [
+              "IM1",
+              "IM2",
+              "IM3",
+              "IH",
+              "AL"
+            ],
+            "title": "Target Level"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "survey_topics": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "학생",
+                "혼자 거주",
+                "카페",
+                "영화",
+                "음악",
+                "조깅",
+                "헬스",
+                "국내 여행",
+                "해외 여행",
+                "요리",
+                "공원",
+                "쇼핑"
+              ]
+            },
+            "type": "array",
+            "minItems": 3,
+            "title": "Survey Topics"
+          },
+          "self_level": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Self Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_level",
+          "exam_date",
+          "survey_topics",
+          "self_level"
+        ],
+        "title": "ProfileIn"
+      },
+      "ProfileOut": {
+        "properties": {
+          "target_level": {
+            "type": "string",
+            "enum": [
+              "IM1",
+              "IM2",
+              "IM3",
+              "IH",
+              "AL"
+            ],
+            "title": "Target Level"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "survey_topics": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "학생",
+                "혼자 거주",
+                "카페",
+                "영화",
+                "음악",
+                "조깅",
+                "헬스",
+                "국내 여행",
+                "해외 여행",
+                "요리",
+                "공원",
+                "쇼핑"
+              ]
+            },
+            "type": "array",
+            "minItems": 3,
+            "title": "Survey Topics"
+          },
+          "self_level": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Self Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_level",
+          "exam_date",
+          "survey_topics",
+          "self_level"
+        ],
+        "title": "ProfileOut"
+      },
+      "Pronunciation": {
+        "properties": {
+          "accuracy": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Accuracy"
+          },
+          "fluency": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fluency"
+          },
+          "prosody": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prosody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accuracy",
+          "fluency"
+        ],
+        "title": "Pronunciation"
+      },
+      "QuestionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "audio_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "topic",
+          "text",
+          "audio_url"
+        ],
+        "title": "QuestionOut"
+      },
+      "RecordItem": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "title": "Attempt Id"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Local Date"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "question_type": {
+            "type": "string",
+            "title": "Question Type"
+          },
+          "question_topic": {
+            "type": "string",
+            "title": "Question Topic"
+          },
+          "attempt_no": {
+            "type": "integer",
+            "title": "Attempt No"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "mode",
+          "local_date",
+          "created_at",
+          "question_type",
+          "question_topic",
+          "attempt_no",
+          "note"
+        ],
+        "title": "RecordItem",
+        "description": "기록 목록 한 줄 = 분석이 끝난 연습 한 번"
+      },
+      "Scores": {
+        "properties": {
+          "fluency": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Fluency"
+          },
+          "grammar": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Grammar"
+          },
+          "vocabulary": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Vocabulary"
+          },
+          "task_completion": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Task Completion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fluency",
+          "grammar",
+          "vocabulary",
+          "task_completion"
+        ],
+        "title": "Scores"
+      },
+      "ShelfCarton": {
+        "properties": {
+          "first": {
+            "type": "string",
+            "format": "date",
+            "title": "First"
+          },
+          "last": {
+            "type": "string",
+            "format": "date",
+            "title": "Last"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first",
+          "last"
+        ],
+        "title": "ShelfCarton"
+      },
+      "SubmitRequest": {
+        "properties": {
+          "duration_sec": {
+            "type": "number",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Duration Sec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "duration_sec"
+        ],
+        "title": "SubmitRequest"
+      },
+      "SubmitResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "analyzing",
+              "done",
+              "failed",
+              "canceled"
+            ],
+            "title": "Status"
+          },
+          "egg_new": {
+            "type": "boolean",
+            "title": "Egg New"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "egg_new"
+        ],
+        "title": "SubmitResponse"
+      },
+      "Transcript": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/Word"
+            },
+            "type": "array",
+            "title": "Words",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Transcript"
       },
       "UserMe": {
         "properties": {
           "id": {
-            "type": "string",
+            "type": "integer",
             "title": "Id"
           },
-          "email": {
+          "name": {
             "type": "string",
-            "format": "email",
-            "title": "Email"
+            "title": "Name"
           },
-          "nickname": {
-            "type": "string",
-            "title": "Nickname"
-          },
-          "target_grade": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Grade"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "exam_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Exam Date"
-          },
-          "onboarding_completed": {
+          "onboarded": {
             "type": "boolean",
-            "title": "Onboarding Completed"
-          },
-          "survey_completed": {
-            "type": "boolean",
-            "title": "Survey Completed"
+            "title": "Onboarded"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "email",
-          "nickname",
-          "target_grade",
-          "exam_date",
-          "onboarding_completed",
-          "survey_completed"
+          "name",
+          "onboarded"
         ],
         "title": "UserMe"
-      },
-      "UserSummary": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "nickname": {
-            "type": "string",
-            "title": "Nickname"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "email",
-          "nickname"
-        ],
-        "title": "UserSummary"
-      },
-      "UserUpdateRequest": {
-        "properties": {
-          "nickname": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 12,
-                "minLength": 2
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Nickname"
-          },
-          "target_grade": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Grade"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "exam_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Exam Date"
-          }
-        },
-        "type": "object",
-        "title": "UserUpdateRequest"
       },
       "ValidationError": {
         "properties": {
@@ -738,6 +2222,42 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Word": {
+        "properties": {
+          "word": {
+            "type": "string",
+            "title": "Word"
+          },
+          "start": {
+            "type": "number",
+            "title": "Start"
+          },
+          "end": {
+            "type": "number",
+            "title": "End"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "word",
+          "start",
+          "end"
+        ],
+        "title": "Word"
       }
     }
   }

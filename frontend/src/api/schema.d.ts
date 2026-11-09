@@ -21,7 +21,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/signup": {
+    "/api/v1/auth/kakao": {
         parameters: {
             query?: never;
             header?: never;
@@ -30,66 +30,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Signup */
-        post: operations["signup_api_v1_auth_signup_post"];
+        /** Kakao Login */
+        post: operations["kakao_login_api_v1_auth_kakao_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Login */
-        post: operations["login_api_v1_auth_login_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Refresh */
-        post: operations["refresh_api_v1_auth_refresh_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Logout */
-        post: operations["logout_api_v1_auth_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me": {
+    "/api/v1/me": {
         parameters: {
             query?: never;
             header?: never;
@@ -97,20 +46,281 @@ export interface paths {
             cookie?: never;
         };
         /** Get Me */
-        get: operations["get_me_api_v1_users_me_get"];
+        get: operations["get_me_api_v1_me_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Me */
-        patch: operations["update_me_api_v1_users_me_patch"];
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_v1_me_profile_get"];
+        /**
+         * Put Profile
+         * @description 온보딩을 마칠 때, 그리고 나중에 내 정보를 고칠 때.
+         */
+        put: operations["put_profile_api_v1_me_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home */
+        get: operations["home_api_v1_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/carton": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Carton */
+        get: operations["carton_api_v1_me_carton_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/practice/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today Question */
+        get: operations["today_question_api_v1_practice_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/practice/type/{qtype}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Type Question
+         * @description 유형 안에서 1문항. 오늘 덜 한 문항부터, 같으면 지난번 다음 문항부터.
+         *     오늘 3번 다 한 문항은 뺀다.
+         */
+        get: operations["type_question_api_v1_practice_type__qtype__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/practice/question/{question_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One Question
+         * @description 다시 해보기에서 같은 문항을 다시 불러온다.
+         */
+        get: operations["one_question_api_v1_practice_question__question_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Attempt */
+        post: operations["create_attempt_api_v1_attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Attempt
+         * @description 업로드가 끝났다는 신호. 알은 여기서 준다 (AI 결과를 기다리지 않음).
+         */
+        post: operations["submit_attempt_api_v1_attempts__attempt_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Attempt
+         * @description 분석 대기 화면이 2초마다 부른다.
+         */
+        get: operations["get_attempt_api_v1_attempts__attempt_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expressions/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today Expression */
+        get: operations["today_expression_api_v1_expressions_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/expressions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent Expressions
+         * @description 최근 14일 동안의 오늘의 표현 (최근 날짜부터)
+         */
+        get: operations["recent_expressions_api_v1_expressions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Records */
+        get: operations["records_api_v1_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalyzeResult */
+        AnalyzeResult: {
+            transcript: components["schemas"]["Transcript"];
+            metrics: components["schemas"]["Metrics"];
+            pronunciation?: components["schemas"]["Pronunciation"] | null;
+            evaluation: components["schemas"]["Evaluation"];
+            /**
+             * Corrections
+             * @default []
+             */
+            corrections: components["schemas"]["Correction"][];
+            model_answer: components["schemas"]["ModelAnswer"];
+        };
+        /** AttemptOut */
+        AttemptOut: {
+            /** Id */
+            id: string;
+            /** Mode */
+            mode: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "uploading" | "analyzing" | "done" | "failed" | "canceled";
+            /** Attempt No */
+            attempt_no: number;
+            previous: components["schemas"]["PreviousTry"] | null;
+            question: components["schemas"]["QuestionOut"];
+            /** Duration Sec */
+            duration_sec: number | null;
+            /** Audio Url */
+            audio_url: string | null;
+            result: components["schemas"]["AnalyzeResult"] | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Used Today Expression */
+            used_today_expression: boolean;
+        };
         /** AuthResponse */
         AuthResponse: {
             /** Access Token */
@@ -123,7 +333,63 @@ export interface components {
             token_type: "Bearer";
             /** Expires In */
             expires_in: number;
-            user: components["schemas"]["UserSummary"];
+            user: components["schemas"]["UserMe"];
+            /** Is New */
+            is_new: boolean;
+        };
+        /** CartonOut */
+        CartonOut: {
+            /** Eggs */
+            eggs: components["schemas"]["EggOut"][];
+            /** Shelf */
+            shelf: components["schemas"]["ShelfCarton"][];
+        };
+        /** Correction */
+        Correction: {
+            /** Original */
+            original: string;
+            /** Corrected */
+            corrected: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "grammar" | "vocabulary" | "expression";
+            /** Explanation */
+            explanation: string;
+        };
+        /** CreateAttemptRequest */
+        CreateAttemptRequest: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "today" | "type" | "retry";
+            /** Question Id */
+            question_id: string;
+        };
+        /** CreateAttemptResponse */
+        CreateAttemptResponse: {
+            /** Attempt Id */
+            attempt_id: string;
+            /** Upload Url */
+            upload_url: string;
+            /**
+             * Content Type
+             * @default audio/wav
+             * @constant
+             */
+            content_type: "audio/wav";
+        };
+        /** EggOut */
+        EggOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Stamp Level */
+            stamp_level: string | null;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -138,16 +404,65 @@ export interface components {
         };
         /**
          * ErrorResponse
-         * @description docs/API.md §0-1 공통 에러 형식.
+         * @description 공통 에러 형식.
          */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
-        /**
-         * Grade
-         * @enum {string}
-         */
-        Grade: "NL" | "NM" | "NH" | "IL" | "IM1" | "IM2" | "IM3" | "IH" | "AL";
+        /** Evaluation */
+        Evaluation: {
+            estimated_level: components["schemas"]["OpicLevel"];
+            scores: components["schemas"]["Scores"];
+            /** Summary */
+            summary: string;
+            /**
+             * Strengths
+             * @default []
+             */
+            strengths: string[];
+            /**
+             * Weaknesses
+             * @default []
+             */
+            weaknesses: string[];
+        };
+        /** ExpressionDay */
+        ExpressionDay: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Text */
+            text: string;
+            /** Meaning */
+            meaning: string;
+            /** Example */
+            example: string;
+            /** Audio Url */
+            audio_url: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Used */
+            used: boolean;
+        };
+        /** ExpressionOut */
+        ExpressionOut: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Text */
+            text: string;
+            /** Meaning */
+            meaning: string;
+            /** Example */
+            example: string;
+            /** Audio Url */
+            audio_url: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -160,98 +475,193 @@ export interface components {
             /** Env */
             env: string;
         };
-        /** LoginRequest */
-        LoginRequest: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Password */
-            password: string;
+        /** HomeOut */
+        HomeOut: {
+            /** Egg Today */
+            egg_today: boolean;
+            /** Egg New */
+            egg_new: boolean;
+            /** Carton Count */
+            carton_count: number;
+            /** Carton Full */
+            carton_full: boolean;
         };
-        /** SignupConsents */
-        SignupConsents: {
-            /** Terms */
-            terms: boolean;
-            /** Privacy */
-            privacy: boolean;
-            /** Azure Transfer */
-            azure_transfer: boolean;
-            /** Openai Transfer */
-            openai_transfer: boolean;
-            /**
-             * Research
-             * @default false
-             */
-            research: boolean;
+        /** KakaoLoginRequest */
+        KakaoLoginRequest: {
+            /** Code */
+            code: string;
         };
-        /** SignupRequest */
-        SignupRequest: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Password */
-            password: string;
-            /** Nickname */
-            nickname: string;
-            consents: components["schemas"]["SignupConsents"];
-            /** Consent Version */
-            consent_version: string;
+        /** Metrics */
+        Metrics: {
+            /** Duration Sec */
+            duration_sec: number;
+            /** Word Count */
+            word_count: number;
+            /** Wpm */
+            wpm: number;
+            /** Pause Ratio */
+            pause_ratio: number;
+            /** Long Pause Count */
+            long_pause_count: number;
+            /** Filler Count */
+            filler_count: number;
         };
-        /** TokenResponse */
-        TokenResponse: {
-            /** Access Token */
-            access_token: string;
+        /** ModelAnswer */
+        ModelAnswer: {
+            /** Text */
+            text: string;
+            level: components["schemas"]["OpicLevel"];
+        };
+        /**
+         * OpicLevel
+         * @enum {string}
+         */
+        OpicLevel: "NL" | "NM" | "NH" | "IL" | "IM1" | "IM2" | "IM3" | "IH" | "AL";
+        /**
+         * PreviousTry
+         * @description 같은 문항을 오늘 직전에 시도한 결과 요약 (다시 해보기 비교 한 줄용)
+         */
+        PreviousTry: {
+            /** Filler Count */
+            filler_count: number;
+            /** Fix Count */
+            fix_count: number;
+        };
+        /** ProfileIn */
+        ProfileIn: {
             /**
-             * Token Type
-             * @default Bearer
-             * @constant
+             * Target Level
+             * @enum {string}
              */
-            token_type: "Bearer";
-            /** Expires In */
-            expires_in: number;
+            target_level: "IM1" | "IM2" | "IM3" | "IH" | "AL";
+            /** Exam Date */
+            exam_date: string | null;
+            /** Survey Topics */
+            survey_topics: ("학생" | "혼자 거주" | "카페" | "영화" | "음악" | "조깅" | "헬스" | "국내 여행" | "해외 여행" | "요리" | "공원" | "쇼핑")[];
+            /** Self Level */
+            self_level: number;
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /**
+             * Target Level
+             * @enum {string}
+             */
+            target_level: "IM1" | "IM2" | "IM3" | "IH" | "AL";
+            /** Exam Date */
+            exam_date: string | null;
+            /** Survey Topics */
+            survey_topics: ("학생" | "혼자 거주" | "카페" | "영화" | "음악" | "조깅" | "헬스" | "국내 여행" | "해외 여행" | "요리" | "공원" | "쇼핑")[];
+            /** Self Level */
+            self_level: number;
+        };
+        /** Pronunciation */
+        Pronunciation: {
+            /** Accuracy */
+            accuracy: number;
+            /** Fluency */
+            fluency: number;
+            /** Prosody */
+            prosody?: number | null;
+        };
+        /** QuestionOut */
+        QuestionOut: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Topic */
+            topic: string;
+            /** Text */
+            text: string;
+            /** Audio Url */
+            audio_url: string | null;
+        };
+        /**
+         * RecordItem
+         * @description 기록 목록 한 줄 = 분석이 끝난 연습 한 번
+         */
+        RecordItem: {
+            /** Attempt Id */
+            attempt_id: string;
+            /** Mode */
+            mode: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Question Type */
+            question_type: string;
+            /** Question Topic */
+            question_topic: string;
+            /** Attempt No */
+            attempt_no: number;
+            /** Note */
+            note: string;
+        };
+        /** Scores */
+        Scores: {
+            /** Fluency */
+            fluency: number;
+            /** Grammar */
+            grammar: number;
+            /** Vocabulary */
+            vocabulary: number;
+            /** Task Completion */
+            task_completion: number;
+        };
+        /** ShelfCarton */
+        ShelfCarton: {
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+        };
+        /** SubmitRequest */
+        SubmitRequest: {
+            /** Duration Sec */
+            duration_sec: number;
+        };
+        /** SubmitResponse */
+        SubmitResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "uploading" | "analyzing" | "done" | "failed" | "canceled";
+            /** Egg New */
+            egg_new: boolean;
+        };
+        /** Transcript */
+        Transcript: {
+            /** Text */
+            text: string;
+            /**
+             * Words
+             * @default []
+             */
+            words: components["schemas"]["Word"][];
         };
         /** UserMe */
         UserMe: {
             /** Id */
-            id: string;
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Nickname */
-            nickname: string;
-            target_grade: components["schemas"]["Grade"] | null;
-            /** Exam Date */
-            exam_date: string | null;
-            /** Onboarding Completed */
-            onboarding_completed: boolean;
-            /** Survey Completed */
-            survey_completed: boolean;
-        };
-        /** UserSummary */
-        UserSummary: {
-            /** Id */
-            id: string;
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Nickname */
-            nickname: string;
-        };
-        /** UserUpdateRequest */
-        UserUpdateRequest: {
-            /** Nickname */
-            nickname?: string | null;
-            target_grade?: components["schemas"]["Grade"] | null;
-            /** Exam Date */
-            exam_date?: string | null;
+            id: number;
+            /** Name */
+            name: string;
+            /** Onboarded */
+            onboarded: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -265,6 +675,17 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Word */
+        Word: {
+            /** Word */
+            word: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Accuracy */
+            accuracy?: number | null;
         };
     };
     responses: never;
@@ -313,7 +734,7 @@ export interface operations {
             };
         };
     };
-    signup_api_v1_auth_signup_post: {
+    kakao_login_api_v1_auth_kakao_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -322,7 +743,460 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SignupRequest"];
+                "application/json": components["schemas"]["KakaoLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_me_api_v1_me_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserMe"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_me_profile_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_me_profile_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    home_api_v1_home_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    carton_api_v1_me_carton_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartonOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    today_question_api_v1_practice_today_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    type_question_api_v1_practice_type__qtype__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                qtype: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    one_question_api_v1_practice_question__question_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_attempt_api_v1_attempts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAttemptRequest"];
             };
         };
         responses: {
@@ -332,7 +1206,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthResponse"];
+                    "application/json": components["schemas"]["CreateAttemptResponse"];
                 };
             };
             /** @description Bad Request */
@@ -364,16 +1238,20 @@ export interface operations {
             };
         };
     };
-    login_api_v1_auth_login_post: {
+    submit_attempt_api_v1_attempts__attempt_id__submit_post: {
         parameters: {
             query?: never;
-            header?: never;
-            path?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LoginRequest"];
+                "application/json": components["schemas"]["SubmitRequest"];
             };
         };
         responses: {
@@ -383,7 +1261,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthResponse"];
+                    "application/json": components["schemas"]["SubmitResponse"];
                 };
             };
             /** @description Bad Request */
@@ -415,11 +1293,15 @@ export interface operations {
             };
         };
     };
-    refresh_api_v1_auth_refresh_post: {
+    get_attempt_api_v1_attempts__attempt_id__get: {
         parameters: {
             query?: never;
-            header?: never;
-            path?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                attempt_id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -430,7 +1312,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TokenResponse"];
+                    "application/json": components["schemas"]["AttemptOut"];
                 };
             };
             /** @description Bad Request */
@@ -451,48 +1333,23 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-        };
-    };
-    logout_api_v1_auth_logout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    get_me_api_v1_users_me_get: {
+    today_expression_api_v1_expressions_today_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -504,7 +1361,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserMe"];
+                    "application/json": components["schemas"]["ExpressionOut"];
                 };
             };
             /** @description Bad Request */
@@ -525,20 +1382,27 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    update_me_api_v1_users_me_patch: {
+    recent_expressions_api_v1_expressions_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserUpdateRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -546,7 +1410,56 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserMe"];
+                    "application/json": components["schemas"]["ExpressionDay"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    records_api_v1_records_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordItem"][];
                 };
             };
             /** @description Bad Request */

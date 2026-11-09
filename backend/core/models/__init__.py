@@ -1,9 +1,11 @@
-"""SQLAlchemy 모델 (docs/SCHEMA.md 테이블과 1:1).
+"""SQLAlchemy 모델. 새 모델은 여기서 import 해야 Alembic autogenerate가 인식한다."""
 
-테이블은 기능 PR에서 하나씩 추가한다. 예: core/models/user.py → 여기서 import 해야
-Alembic autogenerate가 인식한다.
-"""
-
+from core.models.attempt import Attempt
 from core.models.base import Base
+from core.models.egg import Egg
+from core.models.expression import Expression
+from core.models.profile import Profile
+from core.models.question import Question
+from core.models.user import User
 
-__all__ = ["Base"]
+__all__ = ["Attempt", "Base", "Egg", "Expression", "Profile", "Question", "User"]

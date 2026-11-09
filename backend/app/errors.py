@@ -1,4 +1,4 @@
-"""공통 에러 (docs/API.md §0-1). 라우터·서비스는 AppError를 raise 한다."""
+"""공통 에러 형식 {"error": {code, message, details}}. 라우터·서비스는 AppError를 raise 한다."""
 
 from typing import Any
 
@@ -47,8 +47,3 @@ def register_error_handlers(app: FastAPI) -> None:
     async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = _HTTP_CODES.get(exc.status_code, "INTERNAL_ERROR")
         return JSONResponse(status_code=exc.status_code, content=_body(code, str(exc.detail)))
-
-
-def not_implemented(feature: str) -> AppError:
-    """스캐폴딩 단계 엔드포인트. 계약(스키마)만 먼저 공개하고 구현은 기능 PR에서."""
-    return AppError(501, "NOT_IMPLEMENTED", f"{feature} is not implemented yet")
