@@ -83,6 +83,7 @@ export default function PracticeRunPage() {
       await submitAttempt(attempt.attempt_id, recorder.recording.durationSec) // 여기서 오늘의 알이 놓인다
       queryClient.removeQueries({ queryKey: ['practice', 'today'] }) // 다음에 오면 다음 문항
       void queryClient.invalidateQueries({ queryKey: ['home'] })
+      void queryClient.invalidateQueries({ queryKey: ['carton'] })
       leaving.current = true
       navigate(`/analyze/${attempt.attempt_id}`, { replace: true })
     } catch {

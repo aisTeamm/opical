@@ -28,11 +28,11 @@ export default function KakaoCallbackPage() {
   }, [code, login, navigate])
 
   return (
-    <section className="flex h-full flex-col items-center justify-center gap-4 text-gray-500">
+    <section className="flex min-h-dvh flex-col items-center justify-center gap-4 text-muted">
       {failed ? (
         <>
           <p>카카오 로그인에 실패했어요</p>
-          <Link to="/login" replace className="font-bold text-gray-900 underline">
+          <Link to="/login" replace className="font-bold text-ink underline">
             다시 시도하기
           </Link>
         </>

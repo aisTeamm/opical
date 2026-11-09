@@ -245,6 +245,75 @@
         }
       }
     },
+    "/api/v1/me/carton": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Carton",
+        "operationId": "carton_api_v1_me_carton_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartonOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/practice/today": {
       "get": {
         "tags": [
@@ -720,6 +789,30 @@
         ],
         "title": "AuthResponse"
       },
+      "CartonOut": {
+        "properties": {
+          "eggs": {
+            "items": {
+              "$ref": "#/components/schemas/EggOut"
+            },
+            "type": "array",
+            "title": "Eggs"
+          },
+          "shelf": {
+            "items": {
+              "$ref": "#/components/schemas/ShelfCarton"
+            },
+            "type": "array",
+            "title": "Shelf"
+          }
+        },
+        "type": "object",
+        "required": [
+          "eggs",
+          "shelf"
+        ],
+        "title": "CartonOut"
+      },
       "Correction": {
         "properties": {
           "original": {
@@ -799,6 +892,32 @@
           "upload_url"
         ],
         "title": "CreateAttemptResponse"
+      },
+      "EggOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "stamp_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stamp Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "stamp_level"
+        ],
+        "title": "EggOut"
       },
       "ErrorBody": {
         "properties": {
@@ -1134,6 +1253,26 @@
           "task_completion"
         ],
         "title": "Scores"
+      },
+      "ShelfCarton": {
+        "properties": {
+          "first": {
+            "type": "string",
+            "format": "date",
+            "title": "First"
+          },
+          "last": {
+            "type": "string",
+            "format": "date",
+            "title": "Last"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first",
+          "last"
+        ],
+        "title": "ShelfCarton"
       },
       "SubmitRequest": {
         "properties": {

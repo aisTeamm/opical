@@ -18,10 +18,10 @@
   --font-num: "Nunito", "Noto Sans KR", sans-serif;
 }
 
-html, body, #root { height: 100%; }
+html, body { height: 100%; }
 /* 노트북 화면에서도 폰 너비로 보이게 가운데 430px로 둔다 */
 body { @apply bg-[#dce9e4] text-ink antialiased; }
-#root { @apply relative mx-auto max-w-[430px] bg-paper; }
+#root { @apply relative mx-auto min-h-dvh max-w-[430px] bg-paper; }
 
 @keyframes speak { 50% { height: 22px; } }
 
@@ -29,10 +29,10 @@ body { @apply bg-[#dce9e4] text-ink antialiased; }
 .dial { position: relative; width: 218px; height: 218px; border-radius: 50%; background: #ffffffb8; box-shadow: 0 6px 20px rgba(43, 93, 92, .12); backdrop-filter: blur(3px); }
 .dial::before {
   content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(from -90deg, var(--color-sage-deep) calc(var(--n) / 30 * 100%), var(--color-track) 0);
-  -webkit-mask: repeating-conic-gradient(from -90deg, #000 0 11deg, #0000 11deg 12deg), radial-gradient(circle, #0000 95px, #000 96px);
+  background: conic-gradient(var(--color-sage-deep) calc(var(--n) / 30 * 100%), var(--color-track) 0);
+  -webkit-mask: repeating-conic-gradient(#000 0 11deg, #0000 11deg 12deg), radial-gradient(circle, #0000 95px, #000 96px);
   -webkit-mask-composite: source-in;
-  mask: repeating-conic-gradient(from -90deg, #000 0 11deg, #0000 11deg 12deg) intersect, radial-gradient(circle, #0000 95px, #000 96px);
+  mask: repeating-conic-gradient(#000 0 11deg, #0000 11deg 12deg) intersect, radial-gradient(circle, #0000 95px, #000 96px);
 }
 .dial-in { position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff, #f1f6f3); display: grid; place-items: center; }
 

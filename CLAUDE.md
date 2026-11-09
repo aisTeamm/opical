@@ -21,7 +21,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 3. 분석 대기 (2초마다 상태 조회) → 결과 화면 (요약, 고칠 점, 밑줄 팝업, 자세히 보기)
 4. 홈으로 돌아오면 알 놓기 연출, 다이얼 (판 30칸)
 
-**보는 화면만 (미리 넣은 데이터)**: 기록, 모의고사 결과, MY, 스터디
+**보는 화면만 (고정 데이터, `frontend/src/features/demo/data.ts`)**: 기록, 모의고사, 스터디, 내 정보, 표현 모음. MY 내 공간과 판 펼쳐 보기는 실제 알 데이터(`GET /me/carton`)를 쓴다
 
 **이번에 하지 않는 것**: 온보딩·배경 설문, 모의고사 실제 진행, 스터디 기능, 하루 3번 제한, 문항 추천 규칙 (순서대로 다음 문항), 시간대 처리 (Asia/Seoul 고정), 60초 실패 처리와 다시 분석하기, 내 공간 단계 계산, 배포, 정리 작업, S3 수명 주기 규칙
 
@@ -61,6 +61,7 @@ uv run ruff check . && uv run ruff format --check . && uv run pytest
 uv run alembic revision --autogenerate -m "..." && uv run alembic upgrade head
 uv run python -m app.export_openapi  # API를 바꾸면 실행 → 프론트에서 npm run gen:api
 uv run python -m app.seed            # seed/questions.csv → questions (같은 id면 덮어씀)
+uv run python -m app.demo_reset      # 시연 전: 이름 '픽알', 기록·알 지우고 지난 알 77개(선반 2판 + 17개) 넣음
 
 # 프론트 (frontend/)
 npm ci

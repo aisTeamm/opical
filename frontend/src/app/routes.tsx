@@ -7,11 +7,14 @@ const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const KakaoCallbackPage = lazy(() => import('@/pages/KakaoCallbackPage'))
 const HomePage = lazy(() => import('@/pages/HomePage'))
 const MockReadyPage = lazy(() => import('@/pages/MockReadyPage'))
-const MockExamPage = lazy(() => import('@/pages/MockExamPage'))
 const AnalyzingPage = lazy(() => import('@/pages/AnalyzingPage'))
 const ResultPage = lazy(() => import('@/pages/ResultPage'))
-const SessionResultPage = lazy(() => import('@/pages/SessionResultPage'))
-const AnswerFeedbackPage = lazy(() => import('@/pages/AnswerFeedbackPage'))
+const MockResultPage = lazy(() => import('@/pages/MockResultPage'))
+const RecordMockPage = lazy(() => import('@/pages/RecordMockPage'))
+const CartonPage = lazy(() => import('@/pages/CartonPage'))
+const InfoPage = lazy(() => import('@/pages/InfoPage'))
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
+const ExpressionsPage = lazy(() => import('@/pages/ExpressionsPage'))
 const RecordsPage = lazy(() => import('@/pages/RecordsPage'))
 const RecordDetailPage = lazy(() => import('@/pages/RecordDetailPage'))
 const PracticePage = lazy(() => import('@/pages/PracticePage'))
@@ -29,25 +32,29 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
-      // 탭바 없는 화면: 문항 진행, 분석 대기, 모의고사 진행
+      // 탭바 없는 화면: 문항 진행, 분석 대기
       { path: '/practice/run', element: s(<PracticeRunPage />) },
       { path: '/analyze/:attemptId', element: s(<AnalyzingPage />) },
-      { path: '/mock/:sessionId', element: s(<MockExamPage />) },
       {
         element: <AppShell />,
         children: [
           { path: '/', element: s(<HomePage />) },
           { path: '/result/:attemptId', element: s(<ResultPage />) },
-          { path: '/mock/ready', element: s(<MockReadyPage />) },
-          { path: '/sessions/:sessionId/result', element: s(<SessionResultPage />) },
-          { path: '/answers/:answerId', element: s(<AnswerFeedbackPage />) },
-          { path: '/records', element: s(<RecordsPage />) },
-          { path: '/records/:sessionId', element: s(<RecordDetailPage />) },
           { path: '/practice', element: s(<PracticePage />) },
+          // 아래는 시연용 고정 데이터 화면
+          { path: '/mock/ready', element: s(<MockReadyPage />) },
+          { path: '/mock/result', element: s(<MockResultPage />) },
+          { path: '/records', element: s(<RecordsPage />) },
+          { path: '/records/mock', element: s(<RecordMockPage />) },
+          { path: '/records/question', element: s(<RecordDetailPage />) },
           { path: '/studies', element: s(<StudyListPage />) },
           { path: '/studies/new', element: s(<StudyCreatePage />) },
           { path: '/studies/:studyId', element: s(<StudyDetailPage />) },
           { path: '/me', element: s(<MyPage />) },
+          { path: '/me/carton', element: s(<CartonPage />) },
+          { path: '/me/info', element: s(<InfoPage />) },
+          { path: '/me/settings', element: s(<SettingsPage />) },
+          { path: '/expressions', element: s(<ExpressionsPage />) },
         ],
       },
     ],

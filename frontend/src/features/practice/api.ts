@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type {
   AttemptOut,
+  CartonOut,
   CreateAttemptRequest,
   CreateAttemptResponse,
   HomeOut,
@@ -20,6 +21,10 @@ export function useTodayQuestion() {
 
 export function useHome() {
   return useQuery({ queryKey: ['home'], queryFn: () => request<HomeOut>('/home') })
+}
+
+export function useCarton() {
+  return useQuery({ queryKey: ['carton'], queryFn: () => request<CartonOut>('/me/carton') })
 }
 
 /** 분석 중이면 2초마다 다시 묻는다 */

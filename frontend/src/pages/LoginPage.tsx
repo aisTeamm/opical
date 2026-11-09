@@ -7,9 +7,9 @@ export default function LoginPage() {
   if (status === 'authenticated') return <Navigate to="/" replace />
 
   return (
-    <section className="mx-auto flex h-full max-w-[430px] flex-col items-center justify-center gap-6 px-4">
+    <section className="mx-auto flex min-h-dvh max-w-[430px] flex-col items-center justify-center gap-6 px-4">
       <h1 className="text-3xl font-black">오픽알</h1>
-      <p className="text-gray-500">하루 한 문항, 둥지에 알을 놓아 봐요</p>
+      <p className="text-muted">하루 한 문항, 둥지에 알을 놓아 봐요</p>
       {/* 백엔드가 카카오 로그인 주소로 보내 준다 (REST API 키를 프론트에 두지 않음) */}
       <a
         href={`${API_BASE}/auth/kakao/start`}

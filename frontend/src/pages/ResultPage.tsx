@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { AnalyzeResult } from '@/api/types'
+import { SectionTitle } from '@/components/Page'
 import { backBtn, card, secondaryBtn } from '@/components/ui'
 import { useAttempt } from '@/features/practice/api'
 import { buildPieces, LEVEL_LABEL, levelOf, type Level } from '@/lib/transcript'
@@ -67,15 +68,6 @@ export default function ResultPage() {
         홈으로
       </Link>
     </div>
-  )
-}
-
-function SectionTitle({ children, hint }: { children: React.ReactNode; hint?: string }) {
-  return (
-    <p className="mx-0.5 mb-2.5 mt-5 flex items-baseline justify-between gap-2 text-[15px] font-black">
-      {children}
-      {hint && <small className="text-[11px] font-normal text-muted">{hint}</small>}
-    </p>
   )
 }
 

@@ -4,12 +4,15 @@ import { useId } from 'react'
 interface Props {
   egg?: 'none' | 'shown' | 'drop'
   className?: string
+  /** 다른 SVG 안에 넣을 때는 CSS 대신 크기를 직접 준다 */
+  width?: number
+  height?: number
 }
 
-export function Nest({ egg = 'none', className = 'h-[148px] w-[158px]' }: Props) {
+export function Nest({ egg = 'none', className = 'h-[148px] w-[158px]', width, height }: Props) {
   const id = useId().replace(/:/g, '') // 그라디언트 id가 화면에 둘 이상 있어도 겹치지 않게
   return (
-    <svg viewBox="0 0 160 150" className={`overflow-visible ${className}`} aria-hidden>
+    <svg viewBox="0 0 160 150" width={width} height={height} className={`overflow-visible ${className}`} aria-hidden>
       <defs>
         <radialGradient id={`${id}eg`} cx="36%" cy="28%" r="78%">
           <stop offset="0" stopColor="#FFFDF8" />

@@ -24,6 +24,10 @@ def _client():  # boto3 클라이언트 타입은 동적으로 만들어진다
     )
 
 
+def delete_recording(key: str) -> None:
+    _client().delete_object(Bucket=get_settings().s3_audio_bucket, Key=key)
+
+
 def presign_download(key: str) -> str:
     s = get_settings()
     return _client().generate_presigned_url(

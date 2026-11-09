@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/carton": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Carton */
+        get: operations["carton_api_v1_me_carton_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/practice/today": {
         parameters: {
             query?: never;
@@ -199,6 +216,13 @@ export interface components {
             /** Is New */
             is_new: boolean;
         };
+        /** CartonOut */
+        CartonOut: {
+            /** Eggs */
+            eggs: components["schemas"]["EggOut"][];
+            /** Shelf */
+            shelf: components["schemas"]["ShelfCarton"][];
+        };
         /** Correction */
         Correction: {
             /** Original */
@@ -235,6 +259,16 @@ export interface components {
              * @constant
              */
             content_type: "audio/wav";
+        };
+        /** EggOut */
+        EggOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Stamp Level */
+            stamp_level: string | null;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -357,6 +391,19 @@ export interface components {
             vocabulary: number;
             /** Task Completion */
             task_completion: number;
+        };
+        /** ShelfCarton */
+        ShelfCarton: {
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
         };
         /** SubmitRequest */
         SubmitRequest: {
@@ -579,6 +626,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    carton_api_v1_me_carton_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartonOut"];
                 };
             };
             /** @description Bad Request */
