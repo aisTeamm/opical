@@ -16,8 +16,11 @@ from fastapi.responses import FileResponse, StreamingResponse
 
 from ai_schemas import AnalyzeContext, AudioFormat, Question
 from core.config import get_settings
+from core.model_catalog import load_catalog
+from demo.models import models_view
 from demo.samples_store import SAMPLES_DIR, load_sample, questions, sample_ids
 from worker.analysis import analyze
+from worker.stt.raw import from_raw, from_sample
 
 log = logging.getLogger(__name__)
 
@@ -25,6 +28,7 @@ router = APIRouter(prefix="/demo")
 
 DEMO_CONTEXT = AnalyzeContext(self_level=3)
 ALLOWED_EXT = {f.value for f in AudioFormat}
+MAX_STT_RAW_BYTES = 900 * 1024  # 폼 텍스트 필드 상한(1MB, Starlette)보다 작게
 
 run_analysis = analyze  # 테스트에서 교체
 
@@ -62,12 +66,21 @@ def get_sample(sample_id: str) -> dict[str, Any]:
     s = load_sample(sample_id)
     if s is None:
         raise HTTPException(404, detail="sample not found")
+    payload = s["payload"]
+    meta = payload.get("meta") or {}
     return {
         "sample": True,
         "question_id": s.get("question_id"),
-        "payload": s["payload"],
+        "payload": payload,
         "grade_evidence": s.get("grade_evidence", []),
+        "stt_raw": from_sample(s),  # 다시 평가용
+        "models": {"stt": meta.get("stt_provider"), "llm": meta.get("llm_model")},
     }
+
+
+@router.get("/api/models")
+def list_models() -> dict[str, Any]:
+    return models_view(get_settings())
 
 
 @router.get("/samples/{sample_id}.wav")
@@ -79,7 +92,11 @@ def sample_audio(sample_id: str) -> FileResponse:
 
 @router.post("/api/analyze")
 async def analyze_upload(
-    question_id: str = Form(...), audio: UploadFile = File(...)
+    question_id: str = Form(...),
+    audio: UploadFile = File(...),
+    stt_model: str | None = Form(None),
+    llm_model: str | None = Form(None),
+    stt_raw: str | None = Form(None),
 ) -> StreamingResponse:
     question = questions().get(question_id)
     if question is None:
@@ -87,6 +104,12 @@ async def analyze_upload(
     ext = Path(audio.filename or "").suffix.lower().lstrip(".")
     if ext not in ALLOWED_EXT:
         raise HTTPException(400, detail="unsupported_format")
+    catalog = load_catalog()
+    if (stt_model and not catalog.get("stt", stt_model)) or (
+        llm_model and not catalog.get("llm", llm_model)
+    ):
+        raise HTTPException(400, detail="unknown_model")
+    raw = _parse_stt_raw(stt_raw) if stt_raw else None
 
     tmpdir = Path(tempfile.mkdtemp(prefix="opical-demo-"))
     path = tmpdir / f"upload.{ext}"
@@ -94,11 +117,24 @@ async def analyze_upload(
         shutil.rmtree(tmpdir, ignore_errors=True)
         raise HTTPException(400, detail="file_too_large")
 
+    options = {"stt_model": stt_model, "llm_model": llm_model, "stt_raw": raw}
     return StreamingResponse(
-        _stream(path, tmpdir, question),
+        _stream(path, tmpdir, question, options),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+def _parse_stt_raw(text: str) -> dict[str, Any]:
+    """다시 평가용 받아쓰기 원본 검증 — 크기·JSON·엔진·형식."""
+    if len(text.encode()) > MAX_STT_RAW_BYTES:
+        raise HTTPException(400, detail="invalid_stt_raw")
+    try:
+        raw = json.loads(text)
+        from_raw(raw, load_catalog())
+    except (ValueError, KeyError, TypeError) as e:
+        raise HTTPException(400, detail="invalid_stt_raw") from e
+    return raw
 
 
 def _save_upload(src: BinaryIO, path: Path, limit: int) -> bool:
@@ -113,17 +149,25 @@ def _save_upload(src: BinaryIO, path: Path, limit: int) -> bool:
     return True
 
 
-async def _stream(path: Path, tmpdir: Path, question: Question) -> AsyncIterator[str]:
+async def _stream(
+    path: Path, tmpdir: Path, question: Question, options: dict[str, Any]
+) -> AsyncIterator[str]:
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue[tuple[str, dict[str, Any]]] = asyncio.Queue()
     job_id = f"demo-{uuid4().hex[:12]}"
+    reused = options["stt_raw"] is not None
 
     def on_stage(name: str) -> None:
-        loop.call_soon_threadsafe(queue.put_nowait, ("stage", {"stage": name}))
+        data: dict[str, Any] = {"stage": name}
+        if name == "stt" and reused:
+            data["reused"] = True
+        loop.call_soon_threadsafe(queue.put_nowait, ("stage", data))
 
     fut = loop.run_in_executor(
         None,
-        lambda: run_analysis(path, question, DEMO_CONTEXT, job_id=job_id, on_stage=on_stage),
+        lambda: run_analysis(
+            path, question, DEMO_CONTEXT, job_id=job_id, on_stage=on_stage, **options
+        ),
     )
     try:
         while True:
@@ -148,6 +192,9 @@ async def _stream(path: Path, tmpdir: Path, question: Question) -> AsyncIterator
                 "sample": False,
                 "payload": out.payload.model_dump(mode="json"),
                 "grade_evidence": out.grade_evidence,
+                "stt_raw": out.stt_raw,
+                "models": out.models,
+                "timings_ms": out.timings_ms,
             },
         )
     finally:

@@ -28,7 +28,7 @@
 | audio | O | 기존 |
 | stt_model | X | 목록의 stt id. 없으면 기본값 |
 | llm_model | X | 목록의 llm id. 없으면 기본값 |
-| stt_raw | X | JSON 문자열, 최대 2MB, `{"engine", "data"}`. 있으면 받아쓰기 생략 |
+| stt_raw | X | JSON 문자열, 최대 900KB, `{"engine", "data"}`. 있으면 받아쓰기 생략 |
 
 추가 400 detail: `unknown_model`, `invalid_stt_raw`.
 

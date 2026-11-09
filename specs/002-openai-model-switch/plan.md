@@ -23,7 +23,7 @@ OpenAI `/v1/models`로 사용 가능 여부를 확인해 데모 화면 버튼으
 
 **Performance Goals**: 1분 답변 30초 이내(기본 모델), 다시 평가는 처음 분석보다 빠름
 
-**Constraints**: 계약 변경 없음, 목록 밖 모델 거부, 결과 저장 없음, `stt_raw` 최대 2MB
+**Constraints**: 계약 변경 없음, 목록 밖 모델 거부, 결과 저장 없음, `stt_raw` 최대 900KB
 
 ## Constitution Check (v1.2.0)
 

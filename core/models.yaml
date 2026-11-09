@@ -1,0 +1,33 @@
+# 데모에서 고를 수 있는 OpenAI 모델 후보. 기본값은 core/config.py (openai_stt_model 등).
+# 서버가 OpenAI /v1/models로 계정에서 쓸 수 있는지 확인해 화면에 표시한다.
+# 모델 추가·교체는 이 파일만 고친다. 목록 밖 모델은 서버가 거부한다.
+# 가격은 2026-11 제3자 자료 기준 참고값 — 시연 전 OpenAI 가격 페이지로 확인.
+
+stt:
+  - id: gpt-4o-mini-transcribe
+    label: 빠름
+    description: 저렴하고 빠른 받아쓰기 (분당 약 $0.003)
+  - id: gpt-4o-transcribe
+    label: 정확
+    description: 정확도가 높은 받아쓰기 (분당 약 $0.006)
+  - id: gpt-transcribe
+    label: 최신
+    description: OpenAI 신규 권장 받아쓰기 모델
+  - id: whisper-1
+    label: Whisper
+    description: 단어별 시각 제공, 2027-02-26 지원 종료 예정
+    word_timestamps: true
+
+llm:
+  - id: gpt-5-nano
+    label: 빠름
+    description: 가장 저렴·빠름 (입력 $0.05 / 출력 $0.40, 100만 토큰)
+    reasoning_effort: minimal
+  - id: gpt-5-mini
+    label: 균형
+    description: 품질·속도 균형 (입력 $0.25 / 출력 $2)
+    reasoning_effort: low
+  - id: gpt-5
+    label: 고품질
+    description: 가장 꼼꼼한 평가, 느리고 비쌈
+    reasoning_effort: low

@@ -36,13 +36,61 @@ const el = (tag, props = {}, ...children) => {
   return n;
 };
 
+const MODEL_KEY = 'opical.models';
+
 const state = {
   questions: [],
   question: null,
   answer: null, // { blob, name }
   runId: 0,
   rec: null,
+  models: null, // GET /demo/api/models
+  sel: { stt: null, llm: null },
+  last: null, // 다시 평가용 { questionId, sttRaw, blob?, name?, sampleId? }
 };
+
+// ---------- 모델 선택 ----------
+
+async function loadModels() {
+  const m = await (await fetch('/demo/api/models')).json();
+  state.models = m;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(MODEL_KEY)) || {}; } catch { /* 저장소 없음 */ }
+  for (const kind of ['stt', 'llm']) {
+    const usable = (id) => m[kind].some((o) => o.id === id && o.available !== false);
+    state.sel[kind] = usable(saved[kind]) ? saved[kind] : m.defaults[kind];
+  }
+  $('models-note').textContent = m.verified ? '' : '· 계정 사용 가능 여부를 확인하지 못했어요';
+  renderModelGroups();
+}
+
+function modelButton(opt, checked, onClick) {
+  const b = el('button', { type: 'button' }, opt.label, el('small', { textContent: opt.id }));
+  b.setAttribute('role', 'radio');
+  b.setAttribute('aria-checked', String(checked));
+  b.title = opt.description;
+  if (opt.available === false) {
+    b.disabled = true;
+    b.title = '이 계정에서 사용할 수 없는 모델이에요';
+  }
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function renderModelGroups() {
+  for (const kind of ['stt', 'llm']) {
+    $(`${kind}-models`).replaceChildren(...state.models[kind].map((o) =>
+      modelButton(o, o.id === state.sel[kind], () => selectModel(kind, o.id))));
+  }
+  const cur = (kind) => state.models[kind].find((o) => o.id === state.sel[kind]);
+  $('model-desc').textContent = `받아쓰기: ${cur('stt').description} · 평가: ${cur('llm').description}`;
+}
+
+function selectModel(kind, id) {
+  state.sel[kind] = id;
+  try { localStorage.setItem(MODEL_KEY, JSON.stringify(state.sel)); } catch { /* 무시 */ }
+  renderModelGroups();
+}
 
 // ---------- 질문 ----------
 
@@ -185,16 +233,36 @@ function updateAnalyzeButton() {
 
 // ---------- 분석 (SSE) ----------
 
-async function analyze() {
+function analyze() {
   if (!state.question || !state.answer) return;
+  state.last = { questionId: state.question.id, blob: state.answer.blob, name: state.answer.name };
+  runAnalysis({ ...state.last, sttModel: state.sel.stt, llmModel: state.sel.llm });
+}
+
+async function reevaluate(llmModel) {
+  const last = state.last;
+  if (!last || !last.sttRaw) return;
+  if (!last.blob && last.sampleId) {
+    last.blob = await (await fetch(`/demo/samples/${encodeURIComponent(last.sampleId)}.wav`)).blob();
+    last.name = `${last.sampleId}.wav`;
+  }
+  runAnalysis({ ...last, llmModel });
+}
+
+async function runAnalysis(params) {
+  const { questionId, blob, name, sttModel, llmModel, sttRaw } = params;
+  state.lastParams = params;
   const runId = ++state.runId;
   hide('error', 'result');
   showProgress(null);
   $('btn-analyze').disabled = true;
 
   const form = new FormData();
-  form.append('question_id', state.question.id);
-  form.append('audio', state.answer.blob, state.answer.name);
+  form.append('question_id', questionId);
+  form.append('audio', blob, name);
+  if (sttModel) form.append('stt_model', sttModel);
+  if (llmModel) form.append('llm_model', llmModel);
+  if (sttRaw) form.append('stt_raw', JSON.stringify(sttRaw));
 
   try {
     const res = await fetch('/demo/api/analyze', { method: 'POST', body: form });
@@ -206,8 +274,11 @@ async function analyze() {
     }
     await readEvents(res, (event, data) => {
       if (runId !== state.runId) return;
-      if (event === 'stage') showProgress(data.stage);
-      else if (event === 'result') render(data);
+      if (event === 'stage') showProgress(data.stage, data.reused);
+      else if (event === 'result') {
+        if (state.last) state.last.sttRaw = data.stt_raw;
+        render(data);
+      }
       else if (event === 'error') showError({ code: 'INTERNAL', message: data.message });
     });
   } catch {
@@ -240,7 +311,9 @@ async function readEvents(res, onEvent) {
   }
 }
 
-function showProgress(stage) {
+const STAGE_LABEL = { convert: '음성 변환', stt: '받아쓰기', metrics: '지표·등급 계산', llm: 'AI 피드백 생성' };
+
+function showProgress(stage, reused = false) {
   const sec = $('progress');
   const cur = order(stage);
   sec.hidden = false;
@@ -248,23 +321,28 @@ function showProgress(stage) {
     const i = order(li.dataset.stage);
     li.classList.toggle('active', i === cur);
     li.classList.toggle('done', cur >= 0 && i < cur);
+    if (stage === null) li.textContent = STAGE_LABEL[li.dataset.stage];
+    if (reused && li.dataset.stage === 'stt') li.textContent = '받아쓰기 (재사용)';
   });
 }
 const order = (s) => ['convert', 'stt', 'metrics', 'llm'].indexOf(s);
 
 // ---------- 결과 ----------
 
-function render({ payload, grade_evidence: evidence, sample }) {
+function render({ payload, grade_evidence: evidence, sample, models, timings_ms: timings }) {
   hide('progress');
   if (payload.status !== 'done') {
     showError(payload.error);
     return;
   }
   const r = payload.result;
+  const pronOn = state.models && state.models.pronunciation_enabled;
   hide('error');
   $('result').hidden = false;
   $('badge-sample').hidden = !sample;
-  $('badge-whisper').hidden = !(payload.meta && payload.meta.stt_provider === 'whisper');
+  $('badge-nopron').hidden = Boolean(r.pronunciation);
+  $('badge-nopron').textContent = pronOn ? '발음 평가 없음 (예비 받아쓰기)' : '발음 평가 꺼짐';
+  renderRunMeta(models || {}, timings || {});
 
   $('level').textContent = r.evaluation.estimated_level;
   $('evidence').replaceChildren(...(evidence || []).map((e) => {
@@ -282,7 +360,12 @@ function render({ payload, grade_evidence: evidence, sample }) {
       bar.firstChild.style.width = `${pron[k]}%`;
       return el('div', { className: 'bar-row' }, el('span', { textContent: label }), bar, el('b', { textContent: Math.round(pron[k]) }));
     })
-    : [el('p', { className: 'hint', textContent: '예비 인식으로 처리되어 발음 평가가 없어요.' })]));
+    : [el('p', {
+      className: 'hint',
+      textContent: pronOn
+        ? '예비 받아쓰기로 처리되어 발음 평가가 없어요.'
+        : '발음 평가(Azure)가 꺼져 있어요. 등급은 발음을 뺀 기준으로 계산했어요.',
+    })]));
 
   $('scores').replaceChildren(...SCORES.map(([k, label]) => {
     const v = r.evaluation.scores[k];
@@ -310,13 +393,33 @@ function render({ payload, grade_evidence: evidence, sample }) {
   $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function renderRunMeta(models, timings) {
+  const sec = (ms) => `${(ms / 1000).toFixed(1)}초`;
+  const total = Object.values(timings).reduce((a, b) => a + b, 0);
+  const sttName = (models.stt || '–').replace(/^openai:/, '');
+  const parts = [
+    ['받아쓰기', `${sttName}${models.stt_reused ? ' (재사용)' : ''}`],
+    ['평가', models.llm || '–'],
+  ];
+  if (total) parts.push(['소요', `${sec(total)} (받아쓰기 ${sec(timings.stt || 0)} · 평가 ${sec(timings.llm || 0)})`]);
+  $('run-meta').replaceChildren(...parts.flatMap(([k, v], i) =>
+    [i ? ' · ' : '', `${k} `, el('b', { textContent: v })]));
+
+  const canReeval = Boolean(state.last && state.last.sttRaw && state.models);
+  $('reeval-models').closest('.reeval').hidden = !canReeval;
+  if (canReeval) {
+    $('reeval-models').replaceChildren(...state.models.llm.map((o) =>
+      modelButton(o, o.id === models.llm, () => reevaluate(o.id))));
+  }
+}
+
 function showError(err) {
   hide('progress', 'result');
   $('error').hidden = false;
   $('error-msg').textContent = err.message || '알 수 없는 오류가 발생했어요.';
   const rerecord = RERECORD.has(err.code);
   $('btn-rerecord').hidden = !rerecord;
-  $('btn-retry').hidden = rerecord || !state.answer;
+  $('btn-retry').hidden = rerecord || !state.lastParams;
   $('btn-to-samples').hidden = rerecord;
 }
 
@@ -335,6 +438,7 @@ async function loadSamples() {
 async function showSample(id) {
   state.runId++;
   const data = await (await fetch(`/demo/api/samples/${encodeURIComponent(id)}`)).json();
+  state.last = { questionId: data.question_id, sampleId: id, sttRaw: data.stt_raw };
   render(data);
   const a = $('sample-audio');
   a.src = `/demo/samples/${encodeURIComponent(id)}.wav`;
@@ -357,10 +461,11 @@ $('btn-listen').addEventListener('click', () => state.question && speak(state.qu
 $('btn-rec').addEventListener('click', () => (state.rec ? stopRecording() : startRecording()));
 $('file').addEventListener('change', onFile);
 $('btn-analyze').addEventListener('click', analyze);
-$('btn-retry').addEventListener('click', analyze);
+$('btn-retry').addEventListener('click', () => state.lastParams && runAnalysis(state.lastParams));
 $('btn-rerecord').addEventListener('click', () => { hide('error'); $('btn-rec').focus(); });
 $('btn-to-samples').addEventListener('click', () => $('samples').scrollIntoView({ behavior: 'smooth' }));
 $('btn-model-listen').addEventListener('click', () => speak($('model-answer').textContent));
 
+loadModels();
 loadQuestions();
 loadSamples();
