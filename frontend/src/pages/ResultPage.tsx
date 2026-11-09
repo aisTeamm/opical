@@ -5,7 +5,9 @@ import type { AnalyzeResult } from '@/api/types'
 import { SectionTitle } from '@/components/Page'
 import { backBtn, card, secondaryBtn } from '@/components/ui'
 import { useAttempt } from '@/features/practice/api'
-import { buildPieces, LEVEL_LABEL, levelOf, type Level } from '@/lib/transcript'
+import { buildPieces, compareText, LEVEL_LABEL, levelOf, type Level } from '@/lib/transcript'
+
+const DAILY_LIMIT = 3 // 같은 문항 하루 3번
 
 const MODE_TITLE: Record<string, string> = {
   today: '오늘의 연습 결과',
@@ -37,6 +39,11 @@ export default function ResultPage() {
           {q.topic} · {q.type}
         </p>
         <b className="my-1 block text-lg font-black">{r.evaluation.summary}</b>
+        {data.previous && (
+          <p className="mt-1 text-[12.5px] font-bold text-sage">
+            {compareText(data.previous, { filler_count: r.metrics.filler_count, fix_count: r.corrections.length })}
+          </p>
+        )}
       </section>
 
       {r.evaluation.weaknesses.length > 0 && (
@@ -62,11 +69,33 @@ export default function ResultPage() {
       <SectionTitle hint="받아 적힌 텍스트 기준">내 답변</SectionTitle>
       <Answer result={r} />
 
+      {data.mode !== 'today' &&
+        (data.attempt_no < DAILY_LIMIT ? (
+          <Link to={`/practice/run?mode=retry&q=${encodeURIComponent(q.id)}`} className={`${secondaryBtn} mt-3.5 block`}>
+            같은 문항 다시 해보기{' '}
+            <span className="ml-1 tracking-[2px] text-sage-deep" aria-label={`오늘 ${data.attempt_no}번 했어요`}>
+              {'●'.repeat(data.attempt_no)}
+              {'○'.repeat(DAILY_LIMIT - data.attempt_no)}
+            </span>
+          </Link>
+        ) : (
+          <Link to={`/practice/run?mode=type&type=${encodeURIComponent(q.type)}`} className={`${secondaryBtn} mt-3.5 block`}>
+            비슷한 문항으로 해볼까요?
+          </Link>
+        ))}
+
       <Details result={r} />
 
-      <Link to="/" replace className={`${secondaryBtn} mt-5 block`}>
-        홈으로
-      </Link>
+      <div className="mt-5 flex gap-2.5">
+        <Link to="/" replace className={secondaryBtn}>
+          홈으로
+        </Link>
+        {data.mode === 'today' && (
+          <Link to={`/practice/run?mode=type&type=${encodeURIComponent(q.type)}`} className={secondaryBtn}>
+            이 유형 더 연습하기
+          </Link>
+        )}
+      </div>
     </div>
   )
 }

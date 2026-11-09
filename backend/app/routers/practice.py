@@ -1,5 +1,8 @@
 """문항 고르기."""
 
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
 from fastapi import APIRouter
 from sqlalchemy import func, select
 
@@ -37,3 +40,54 @@ def today_question(user: CurrentUser, db: DB) -> QuestionOut:
         .where(Attempt.user_id == user.id, Attempt.mode == "today", Attempt.status != "canceled")
     )
     return to_out(questions[(done or 0) % len(questions)])
+
+
+# 제출한 시도 (그만두거나 업로드만 하고 멈춘 것은 세지 않는다)
+SUBMITTED = ("analyzing", "done", "failed")
+DAILY_LIMIT = 3  # 같은 문항 하루 3번
+
+
+def today_counts(db: DB, user_id: int, local_date: date) -> dict[str, int]:
+    """오늘 문항별로 몇 번 제출했는지"""
+    rows = db.execute(
+        select(Attempt.question_id, func.count())
+        .where(
+            Attempt.user_id == user_id,
+            Attempt.local_date == local_date,
+            Attempt.status.in_(SUBMITTED),
+        )
+        .group_by(Attempt.question_id)
+    ).all()
+    return {qid: n for qid, n in rows}
+
+
+@router.get("/type/{qtype}", response_model=QuestionOut)
+def type_question(qtype: str, user: CurrentUser, db: DB) -> QuestionOut:
+    """유형 안에서 1문항. 지난번 다음 문항부터 돌고, 오늘 3번 다 한 문항은 건너뛴다."""
+    questions = db.scalars(
+        select(Question).where(Question.active, Question.type == qtype).order_by(Question.id)
+    ).all()
+    if not questions:
+        raise AppError(404, "NOT_FOUND", "이 유형의 문항이 아직 없어요")
+    done = db.scalar(
+        select(func.count())
+        .select_from(Attempt)
+        .join(Question, Question.id == Attempt.question_id)
+        .where(Attempt.user_id == user.id, Attempt.mode == "type", Question.type == qtype)
+        .where(Attempt.status.in_(SUBMITTED))
+    )
+    counts = today_counts(db, user.id, datetime.now(ZoneInfo(user.timezone)).date())
+    start = (done or 0) % len(questions)
+    for q in questions[start:] + questions[:start]:
+        if counts.get(q.id, 0) < DAILY_LIMIT:
+            return to_out(q)
+    raise AppError(409, "DAILY_LIMIT", "오늘은 이 유형을 충분히 연습했어요")
+
+
+@router.get("/question/{question_id}", response_model=QuestionOut)
+def one_question(question_id: str, user: CurrentUser, db: DB) -> QuestionOut:
+    """다시 해보기에서 같은 문항을 다시 불러온다."""
+    q = db.get(Question, question_id)
+    if q is None:
+        raise AppError(404, "NOT_FOUND", "문항을 찾을 수 없어요")
+    return to_out(q)

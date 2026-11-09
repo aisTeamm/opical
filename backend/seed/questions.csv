@@ -8,3 +8,15 @@ cmp_travel_01,비교,국내 여행,3,How is traveling today different from trave
 desc_gym_01,묘사,헬스,2,Tell me about the gym or place where you exercise.,combo_gym,1,desc_gym_01.m4a,1
 rout_gym_01,루틴,헬스,2,Tell me about your exercise routine. When do you work out?,combo_gym,2,rout_gym_01.m4a,1
 exp_gym_01,경험,헬스,2,Have you ever had a problem while exercising? Tell me what happened.,combo_gym,3,exp_gym_01.m4a,1
+intro_basic_01,자기소개,기본,1,Let's start the interview. Tell me a little about yourself.,,,intro_basic_01.m4a,1
+intro_school_01,자기소개,학교,1,"Tell me about yourself, focusing on your school life.",,,intro_school_01.m4a,1
+intro_hobby_01,자기소개,취미,1,Introduce yourself and talk about what you like to do in your free time.,,,intro_hobby_01.m4a,1
+rout_music_01,루틴,음악,2,When and where do you usually listen to music?,,,rout_music_01.m4a,1
+cmp_cafe_01,비교,카페,3,How have cafés changed compared to when you were younger?,,,cmp_cafe_01.m4a,1
+cmp_phone_01,비교,휴대폰,3,Compare the phones people used in the past with the ones they use today.,,,cmp_phone_01.m4a,1
+rp_travel_01,롤플레이,국내 여행,2,You want to take a trip. Call a travel agency and ask three or four questions about the trip.,rp_travel,1,rp_travel_01.m4a,1
+rp_travel_02,롤플레이,국내 여행,3,"Your flight was canceled. Call the agency, explain the situation, and suggest two or three alternatives.",rp_travel,2,rp_travel_02.m4a,1
+rp_travel_03,롤플레이,국내 여행,3,Have you ever had a trip that didn't go as planned? Tell me what happened.,rp_travel,3,rp_travel_03.m4a,1
+sur_recycle_01,돌발,재활용,2,Tell me about how people recycle in your country.,,,sur_recycle_01.m4a,1
+sur_bank_01,돌발,은행,2,Tell me about the bank you go to. What do you usually do there?,,,sur_bank_01.m4a,1
+sur_holiday_01,돌발,명절,2,Tell me about a holiday that people celebrate in your country.,,,sur_holiday_01.m4a,1

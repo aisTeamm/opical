@@ -13,13 +13,25 @@ import type {
 import { request } from '@/lib/http'
 import { putWithRetry } from '@/lib/uploadQueue'
 
-export function useTodayQuestion() {
+export type RunMode = 'today' | 'type' | 'retry'
+
+/** 문항 진행 화면의 문항. today: 오늘의 연습, type: 유형(key) 안에서 1문항, retry: 같은 문항(key = 문항 id) */
+export function useRunQuestion(mode: RunMode, key = '') {
+  const path =
+    mode === 'today'
+      ? '/practice/today'
+      : mode === 'type'
+        ? `/practice/type/${encodeURIComponent(key)}`
+        : `/practice/question/${encodeURIComponent(key)}`
   return useQuery({
-    queryKey: ['practice', 'today'],
-    queryFn: () => request<QuestionOut>('/practice/today'),
+    queryKey: ['practice', mode, key],
+    queryFn: () => request<QuestionOut>(path),
     staleTime: Infinity, // 화면에 있는 동안 문항이 바뀌지 않게. 제출하면 지운다
+    retry: false, // 하루 3번을 다 했으면(409) 다시 묻지 않는다
   })
 }
+
+export const useTodayQuestion = () => useRunQuestion('today')
 
 export function useHome() {
   return useQuery({ queryKey: ['home'], queryFn: () => request<HomeOut>('/home') })

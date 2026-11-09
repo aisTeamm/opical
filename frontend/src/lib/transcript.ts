@@ -57,3 +57,14 @@ export const levelOf = {
   filler: (n: number): Level => (n <= 2 ? 'good' : n <= 5 ? 'ok' : 'practice'),
   pause: (n: number): Level => (n === 0 ? 'good' : n <= 2 ? 'ok' : 'practice'),
 }
+
+/** 다시 해보기 결과 맨 위 비교 한 줄. 죄책감 주는 표현 대신 숫자로 보여 준다 */
+export function compareText(
+  prev: { filler_count: number; fix_count: number },
+  cur: { filler_count: number; fix_count: number },
+): string {
+  const better = cur.fix_count < prev.fix_count || cur.filler_count < prev.filler_count
+  const worse = cur.fix_count > prev.fix_count || cur.filler_count > prev.filler_count
+  const head = better && !worse ? '이전 시도보다 좋아졌어요' : better || worse ? '이전 시도와 비교해 보세요' : '이전 시도와 비슷해요'
+  return `${head} · 고칠 곳 ${prev.fix_count} → ${cur.fix_count}, 필러 ${prev.filler_count} → ${cur.filler_count}`
+}

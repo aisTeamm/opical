@@ -29,3 +29,11 @@ def test_mock_result_follows_contract() -> None:
     assert r.metrics.long_pause_count == 1
     assert r.corrections[0].original == "run"
     assert "..." not in r.transcript.text
+
+
+def test_mock_result_improves_on_retry() -> None:
+    first, second, third = (make_result("rout_cafe_01", 30, n) for n in (1, 2, 3))
+    assert (first.metrics.filler_count, len(first.corrections)) == (1, 1)
+    assert (second.metrics.filler_count, len(second.corrections)) == (0, 1)
+    assert (third.metrics.filler_count, len(third.corrections)) == (0, 0)
+    assert "two hours" in third.transcript.text

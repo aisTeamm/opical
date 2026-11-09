@@ -5,11 +5,12 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, BackgroundTasks
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.deps import DB, CurrentUser
 from app.errors import AppError
-from app.routers.practice import to_out
+from app.routers.practice import DAILY_LIMIT, to_out, today_counts
 from app.services.analysis import request_analysis
 from app.services.storage import presign_download, presign_upload, recording_key
 from core.models import Attempt, Egg, Question, User
@@ -17,6 +18,7 @@ from core.schemas.attempt import (
     AttemptOut,
     CreateAttemptRequest,
     CreateAttemptResponse,
+    PreviousTry,
     SubmitRequest,
     SubmitResponse,
 )
@@ -33,6 +35,12 @@ def _own_attempt(db: DB, user: User, attempt_id: str) -> Attempt:
 
 @router.post("", response_model=CreateAttemptResponse, status_code=201)
 def create_attempt(body: CreateAttemptRequest, user: CurrentUser, db: DB) -> CreateAttemptResponse:
+    if db.get(Question, body.question_id) is None:
+        raise AppError(404, "NOT_FOUND", "문항을 찾을 수 없어요")
+    local_date = datetime.now(ZoneInfo(user.timezone)).date()
+    tried = today_counts(db, user.id, local_date).get(body.question_id, 0)
+    if tried >= DAILY_LIMIT:
+        raise AppError(409, "DAILY_LIMIT", "같은 문항은 하루 3번까지 할 수 있어요")
     attempt_id = f"att_{uuid4().hex}"
     key = recording_key(user.id, attempt_id)
     db.add(
@@ -41,8 +49,9 @@ def create_attempt(body: CreateAttemptRequest, user: CurrentUser, db: DB) -> Cre
             user_id=user.id,
             mode=body.mode,
             question_id=body.question_id,
+            attempt_no=tried + 1,
             s3_key=key,
-            local_date=datetime.now(ZoneInfo(user.timezone)).date(),
+            local_date=local_date,
         )
     )
     db.commit()
@@ -79,9 +88,33 @@ def get_attempt(attempt_id: str, user: CurrentUser, db: DB) -> AttemptOut:
         id=a.id,
         mode=a.mode,
         status=a.status,
+        attempt_no=a.attempt_no,
+        previous=_previous_try(db, a),
         question=to_out(db.get(Question, a.question_id)),
         duration_sec=a.duration_sec,
         audio_url=presign_download(a.s3_key) if a.status != "uploading" else None,
         result=a.result if a.status == "done" else None,
         error_code=a.error_code,
+    )
+
+
+def _previous_try(db: DB, a: Attempt) -> PreviousTry | None:
+    """오늘 같은 문항의 바로 앞 시도(분석 완료된 것)"""
+    prev = db.scalar(
+        select(Attempt)
+        .where(
+            Attempt.user_id == a.user_id,
+            Attempt.question_id == a.question_id,
+            Attempt.local_date == a.local_date,
+            Attempt.status == "done",
+            Attempt.created_at < a.created_at,
+        )
+        .order_by(Attempt.created_at.desc())
+        .limit(1)
+    )
+    if prev is None or prev.result is None:
+        return None
+    return PreviousTry(
+        filler_count=prev.result["metrics"]["filler_count"],
+        fix_count=len(prev.result.get("corrections", [])),
     )

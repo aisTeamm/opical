@@ -28,10 +28,19 @@ class SubmitResponse(BaseModel):
     egg_new: bool  # 이 제출로 오늘 알이 처음 놓였으면 true
 
 
+class PreviousTry(BaseModel):
+    """같은 문항을 오늘 직전에 시도한 결과 요약 (다시 해보기 비교 한 줄용)"""
+
+    filler_count: int
+    fix_count: int
+
+
 class AttemptOut(BaseModel):
     id: str
     mode: str
     status: AttemptStatus
+    attempt_no: int  # 오늘 이 문항 몇 번째 시도인지 (3이면 더 다시 할 수 없음)
+    previous: PreviousTry | None
     question: QuestionOut
     duration_sec: float | None
     audio_url: str | None  # 내 녹음 다시 듣기 (presigned GET)

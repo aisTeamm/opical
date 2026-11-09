@@ -1,5 +1,5 @@
 import type { Correction, Word } from '@/api/types'
-import { buildPieces, levelOf } from '@/lib/transcript'
+import { buildPieces, compareText, levelOf } from '@/lib/transcript'
 
 const w = (word: string, start: number): Word => ({ word, start, end: start + 0.3, accuracy: null })
 const fix = (original: string): Correction => ({ original, corrected: '-', category: 'grammar', explanation: '-' })
@@ -28,5 +28,14 @@ describe('levelOf', () => {
     expect(levelOf.wpm(175)).toBe('practice')
     expect(levelOf.filler(4)).toBe('ok')
     expect(levelOf.pause(0)).toBe('good')
+  })
+})
+
+describe('compareText', () => {
+  it('나아졌을 때와 비슷할 때', () => {
+    expect(compareText({ filler_count: 2, fix_count: 1 }, { filler_count: 1, fix_count: 0 })).toBe(
+      '이전 시도보다 좋아졌어요 · 고칠 곳 1 → 0, 필러 2 → 1',
+    )
+    expect(compareText({ filler_count: 0, fix_count: 0 }, { filler_count: 0, fix_count: 0 })).toMatch(/^이전 시도와 비슷해요/)
   })
 })

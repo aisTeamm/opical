@@ -1,16 +1,24 @@
-// 문항 진행 (오늘의 연습): 질문 듣기 → 녹음 → 내 녹음 듣기 → 분석받기(S3 업로드)
+// 문항 진행: 질문 듣기 → 녹음 → 내 녹음 듣기 → 분석받기(S3 업로드)
+// ?mode=today (오늘의 연습) | ?mode=type&type=묘사 (유형별) | ?mode=retry&q=문항id (다시 해보기)
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useBlocker, useNavigate } from 'react-router'
+import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router'
 import { backBtn, card, cta, smallBtn } from '@/components/ui'
-import { createAttempt, submitAttempt, uploadRecording, useTodayQuestion } from '@/features/practice/api'
+import {
+  createAttempt,
+  submitAttempt,
+  uploadRecording,
+  useRunQuestion,
+  type RunMode,
+} from '@/features/practice/api'
 import { useRecorder } from '@/features/recording/useRecorder'
+import { ApiError } from '@/lib/http'
 import { MAX_RECORDING_SEC, SHORT_RECORDING_SEC } from '@/lib/recorder'
 import { speak } from '@/lib/speech'
 
 // ponytail: expressions 테이블을 만들면 서버에서 받는다
 const TODAY_EXPRESSION = 'Well, let me see…'
-
+const TITLE: Record<RunMode, string> = { today: '오늘의 연습', type: '유형별 연습', retry: '다시 해보기' }
 
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 const lengthText = (sec: number) => {
@@ -23,11 +31,15 @@ const recordingHint = (sec: number) =>
 export default function PracticeRunPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { data: q, isPending, isError } = useTodayQuestion()
+  const [params] = useSearchParams()
+  const mode: RunMode = params.get('mode') === 'type' ? 'type' : params.get('mode') === 'retry' ? 'retry' : 'today'
+  const { data: q, isPending, error } = useRunQuestion(mode, (mode === 'type' ? params.get('type') : params.get('q')) ?? '')
   const recorder = useRecorder()
 
   const [playing, setPlaying] = useState(false)
-  const [heard, setHeard] = useState(false) // 오늘의 연습은 질문을 한 번 들어야 자막·녹음이 열린다
+  const [heard, setHeard] = useState(false)
+  // 오늘의 연습은 질문을 한 번 들어야 자막·녹음이 열린다. 유형별·다시 해보기는 바로 열려 있다
+  const unlocked = mode !== 'today' || heard
   const [askedToListen, setAskedToListen] = useState(false)
   const [showSub, setShowSub] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -59,7 +71,7 @@ export default function PracticeRunPage() {
   const onRecordClick = () => {
     if (recorder.phase === 'recording') return void recorder.stop()
     if (recorder.phase !== 'idle') return
-    if (!heard) return setAskedToListen(true)
+    if (!unlocked) return setAskedToListen(true)
     stopQuestion.current()
     void recorder.start()
   }
@@ -78,22 +90,33 @@ export default function PracticeRunPage() {
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const attempt = await createAttempt({ mode: 'today', question_id: q.id })
+      const attempt = await createAttempt({ mode, question_id: q.id })
       await uploadRecording(attempt, recorder.recording.blob)
       await submitAttempt(attempt.attempt_id, recorder.recording.durationSec) // 여기서 오늘의 알이 놓인다
-      queryClient.removeQueries({ queryKey: ['practice', 'today'] }) // 다음에 오면 다음 문항
+      queryClient.removeQueries({ queryKey: ['practice'] }) // 다음에 오면 다음 문항
       void queryClient.invalidateQueries({ queryKey: ['home'] })
       void queryClient.invalidateQueries({ queryKey: ['carton'] })
       leaving.current = true
       navigate(`/analyze/${attempt.attempt_id}`, { replace: true })
-    } catch {
-      setSubmitError('녹음을 올리지 못했어요. 다시 눌러 주세요.')
+    } catch (e) {
+      setSubmitError(
+        e instanceof ApiError && e.code === 'DAILY_LIMIT' ? e.message : '녹음을 올리지 못했어요. 다시 눌러 주세요.',
+      )
       setSubmitting(false)
     }
   }
 
   if (isPending) return <p className="p-10 text-center text-muted">문항을 고르는 중…</p>
-  if (isError || !q) return <p className="p-10 text-center text-muted">문항을 불러오지 못했어요</p>
+  if (error || !q) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center text-muted">
+        <p>{error instanceof ApiError && error.status === 409 ? error.message : '문항을 불러오지 못했어요'}</p>
+        <Link to={mode === 'today' ? '/' : '/practice'} replace className="font-bold text-sage">
+          돌아가기
+        </Link>
+      </div>
+    )
+  }
 
   const sec = recorder.sec
   const ringColor = sec >= 120 ? 'var(--color-sage-deep)' : 'var(--color-good)'
@@ -102,7 +125,7 @@ export default function PracticeRunPage() {
       ? '마이크를 켜는 중…'
       : recorder.phase === 'recording'
         ? recordingHint(sec)
-        : !heard
+        : !unlocked
           ? askedToListen
             ? '질문을 먼저 들어 볼까요?'
             : '질문을 듣고 나면 녹음할 수 있어요'
@@ -111,16 +134,12 @@ export default function PracticeRunPage() {
   return (
     <div className="min-h-full px-[22px] pb-10 pt-6">
       <header className="mb-3.5 flex min-h-10 items-center gap-2.5">
-        <button
-          onClick={() => navigate('/')}
-          aria-label="뒤로"
-          className={backBtn}
-        >
+        <button onClick={() => navigate(mode === 'today' ? '/' : '/practice')} aria-label="뒤로" className={backBtn}>
           ‹
         </button>
-        <b className="text-[19px] font-black">오늘의 연습</b>
+        <b className="text-[19px] font-black">{TITLE[mode]}</b>
         <span className="ml-auto rounded-full bg-soft px-3 py-1.5 text-xs font-bold">
-          {q.topic} · {q.type}
+          {mode === 'today' ? `${q.topic} · ${q.type}` : `${q.type} · ${q.topic}`}
         </span>
       </header>
 
@@ -142,7 +161,7 @@ export default function PracticeRunPage() {
           <button className={smallBtn} onClick={playQuestion} disabled={playing || !heard}>
             ↻ 다시듣기
           </button>
-          <button className={smallBtn} onClick={() => setShowSub((v) => !v)} disabled={!heard}>
+          <button className={smallBtn} onClick={() => setShowSub((v) => !v)} disabled={!unlocked}>
             자막
           </button>
         </div>

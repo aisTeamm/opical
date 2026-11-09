@@ -1,5 +1,4 @@
-// 연습 탭. 오늘의 연습만 실제로 동작하고, 유형별 연습은 시연 버전에서 보여 주기만 한다.
-import { useState } from 'react'
+// 연습 탭: 오늘의 연습, 유형별 연습(유형을 고르면 앱이 1문항), 모의고사
 import { Link } from 'react-router'
 import { PageHeader, SectionTitle } from '@/components/Page'
 import { card } from '@/components/ui'
@@ -10,7 +9,6 @@ const WEAK = '롤플레이'
 
 export default function PracticePage() {
   const { data: q } = useTodayQuestion()
-  const [notice, setNotice] = useState(false)
 
   return (
     <section>
@@ -27,9 +25,9 @@ export default function PracticePage() {
       <SectionTitle hint="유형을 고르면 앱이 1문항을 골라요 · 같은 문항 하루 3번">유형별 연습</SectionTitle>
       <div className="grid grid-cols-4 gap-2.5">
         {TYPES.map((t) => (
-          <button
+          <Link
             key={t}
-            onClick={() => setNotice(true)}
+            to={`/practice/run?mode=type&type=${encodeURIComponent(t)}`}
             className={`${card} relative flex aspect-square flex-col items-center justify-center gap-1`}
           >
             <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-mint text-[13px] font-black text-sage">
@@ -41,10 +39,9 @@ export default function PracticePage() {
                 약한 유형
               </em>
             )}
-          </button>
+          </Link>
         ))}
       </div>
-      {notice && <p className="mt-2 text-center text-xs text-muted">시연 버전에서는 오늘의 연습만 할 수 있어요</p>}
 
       <SectionTitle hint="실제 시험 순서와 규칙 그대로">실전 모의고사</SectionTitle>
       <Link to="/mock/ready" className={`${card} flex items-center justify-between px-4 py-3.5`}>

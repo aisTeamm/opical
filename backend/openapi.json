@@ -530,6 +530,164 @@
         }
       }
     },
+    "/api/v1/practice/type/{qtype}": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "Type Question",
+        "description": "유형 안에서 1문항. 지난번 다음 문항부터 돌고, 오늘 3번 다 한 문항은 건너뛴다.",
+        "operationId": "type_question_api_v1_practice_type__qtype__get",
+        "parameters": [
+          {
+            "name": "qtype",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Qtype"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/question/{question_id}": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "One Question",
+        "description": "다시 해보기에서 같은 문항을 다시 불러온다.",
+        "operationId": "one_question_api_v1_practice_question__question_id__get",
+        "parameters": [
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Question Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/attempts": {
       "post": {
         "tags": [
@@ -843,6 +1001,20 @@
             ],
             "title": "Status"
           },
+          "attempt_no": {
+            "type": "integer",
+            "title": "Attempt No"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousTry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "question": {
             "$ref": "#/components/schemas/QuestionOut"
           },
@@ -895,6 +1067,8 @@
           "id",
           "mode",
           "status",
+          "attempt_no",
+          "previous",
           "question",
           "duration_sec",
           "audio_url",
@@ -1289,6 +1463,25 @@
           "AL"
         ],
         "title": "OpicLevel"
+      },
+      "PreviousTry": {
+        "properties": {
+          "filler_count": {
+            "type": "integer",
+            "title": "Filler Count"
+          },
+          "fix_count": {
+            "type": "integer",
+            "title": "Fix Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filler_count",
+          "fix_count"
+        ],
+        "title": "PreviousTry",
+        "description": "같은 문항을 오늘 직전에 시도한 결과 요약 (다시 해보기 비교 한 줄용)"
       },
       "ProfileIn": {
         "properties": {
