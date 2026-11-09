@@ -75,6 +75,7 @@ function Steps({ name, saved, onDone }: StepsProps) {
       onDone()
       // 고른 주제에 따라 오늘의 문항이 바뀐다
       void queryClient.invalidateQueries({ queryKey: ['profile'] })
+      void queryClient.invalidateQueries({ queryKey: ['exams'] })
       queryClient.removeQueries({ queryKey: ['practice', 'today'] })
       navigate('/', { replace: true })
     } catch {

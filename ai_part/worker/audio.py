@@ -5,6 +5,8 @@ import subprocess
 import wave
 from pathlib import Path
 
+import numpy as np
+
 
 class UnsupportedAudio(Exception):
     """디코딩·변환 불가 → ErrorCode.UNSUPPORTED_FORMAT"""
@@ -33,3 +35,11 @@ def ensure_wav_16k_mono(src: Path, workdir: Path) -> Path:
     if r.returncode != 0 or not is_wav_16k_mono(dst):
         raise UnsupportedAudio("decode failed")
     return dst
+
+
+def load_pcm(path: Path) -> tuple[np.ndarray, int]:
+    """16bit 모노 WAV → float32 [-1, 1] 샘플, 샘플레이트."""
+    with wave.open(str(path), "rb") as w:
+        rate = w.getframerate()
+        data = w.readframes(w.getnframes())
+    return np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768.0, rate

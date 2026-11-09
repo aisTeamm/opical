@@ -17,13 +17,3 @@ export const MOCK_QUESTIONS = [
   { no: 14, title: '비교 · 카페의 변화', note: '좋아요' },
   { no: 15, title: '이슈 · 일회용 컵', note: '좋아요' },
 ]
-
-// 스터디 'IH 정복반' 이번 주 알 (이름, 개수, 오늘 연습했는지). 첫 줄은 시연 계정
-export const MEMBERS: [string, number, boolean][] = [
-  ['픽알', 4, true],
-  ['기정', 3, true],
-  ['수민', 5, false],
-  ['현우', 1, false],
-  ['지원', 2, true],
-  ['하늘', 4, false],
-]

@@ -5,7 +5,7 @@ import type { AnalyzeResult } from '@/api/types'
 import { BackButton, SectionTitle } from '@/components/Page'
 import { card, secondaryBtn } from '@/components/ui'
 import { useAttempt } from '@/features/practice/api'
-import { buildPieces, compareText, LEVEL_LABEL, levelOf, type Level } from '@/lib/transcript'
+import { buildPieces, compareText, LEVEL_LABEL, levelOf, wordsOf, type Level } from '@/lib/transcript'
 
 const DAILY_LIMIT = 3 // 같은 문항 하루 3번
 
@@ -36,7 +36,8 @@ export default function ResultPage() {
         <p className="text-xs text-muted">
           {q.topic} · {q.type}
         </p>
-        <b className="my-1 block text-lg font-black">{r.evaluation.summary}</b>
+        {/* AI 요약은 2~3문장이라 한 줄 제목보다 작게 */}
+        <b className="my-1 block text-[15px] font-bold leading-relaxed">{r.evaluation.summary}</b>
         {data.used_today_expression && (
           <p className="mt-2.5 text-[12.5px] font-bold text-[#3e8a6e]">✓ 오늘의 표현을 썼어요</p>
         )}
@@ -129,8 +130,8 @@ function Player({ url, durationSec }: { url: string; durationSec: number | null 
 
 function Answer({ result }: { result: AnalyzeResult }) {
   const pieces = useMemo(
-    () => buildPieces(result.transcript.words, result.corrections),
-    [result.transcript.words, result.corrections],
+    () => buildPieces(wordsOf(result.transcript), result.corrections),
+    [result.transcript, result.corrections],
   )
   const [open, setOpen] = useState<number | null>(null)
   const active = open === null ? null : result.corrections[open]
@@ -153,7 +154,7 @@ function Answer({ result }: { result: AnalyzeResult }) {
             ) : (
               <button
                 onClick={() => setOpen(p.fix)}
-                className="cursor-pointer underline decoration-alert decoration-wavy underline-offset-4"
+                className="inline cursor-pointer text-left underline decoration-alert decoration-wavy underline-offset-4"
               >
                 {p.text}
               </button>

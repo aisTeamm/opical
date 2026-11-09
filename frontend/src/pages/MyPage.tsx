@@ -5,8 +5,8 @@ import { EggShape } from '@/components/Carton'
 import { Nest } from '@/components/Nest'
 import { card } from '@/components/ui'
 import { useAuthStore } from '@/features/auth/store'
-import { useCarton, useProfile } from '@/features/practice/api'
-import { dday, koreanDate } from '@/lib/date'
+import { examLines } from '@/components/ExamCard'
+import { useCarton, useExamStatus, useProfile } from '@/features/practice/api'
 
 const MENU = [
   ['내 정보', '/me/info'],
@@ -29,7 +29,7 @@ export default function MyPage() {
             <b className="text-2xl">{name}님</b>
             <p className="mt-0.5 text-[11.5px] text-muted">{profile ? `목표 ${profile.target_level}` : ''}</p>
           </div>
-          <ExamCard examDate={profile?.exam_date ?? null} now={now} />
+          <ExamCard now={now} />
         </div>
         <div className="mb-3 grid grid-cols-3 gap-3">
           {MENU.map(([label, to]) => (
@@ -49,24 +49,16 @@ export default function MyPage() {
   )
 }
 
-function ExamCard({ examDate, now }: { examDate: string | null; now: Date }) {
-  if (!examDate) {
-    return (
-      <Link to="/onboarding" className="flex flex-col py-1 text-right">
-        <small className="text-[10.5px] font-bold text-muted">시험 날짜</small>
-        <b className="text-[15px] font-black text-sage">등록하기 +</b>
-      </Link>
-    )
-  }
-  const d = dday(new Date(`${examDate}T00:00:00`), now)
+function ExamCard({ now }: { now: Date }) {
+  const { data } = useExamStatus()
+  if (!data) return <div className="min-w-24" />
+  const [small, big, accent] = examLines(data, now)
   return (
-    <div className="flex flex-col py-1 text-right">
-      <small className="text-[10.5px] font-bold text-muted">다음 시험</small>
-      <b className="text-[15px] font-black">{koreanDate(examDate)}</b>
-      <em className="font-num text-[13px] font-black not-italic text-alert">
-        {d > 0 ? `D-${d}` : d === 0 ? 'D-DAY' : '시험이 끝났어요'}
-      </em>
-    </div>
+    <Link to="/me/exam" className="flex flex-col py-1 text-right">
+      <small className="text-[10.5px] font-bold text-muted">{small}</small>
+      <b className={`text-[15px] font-black ${data.state === 'upcoming' ? '' : 'text-sage'}`}>{big}</b>
+      <em className="font-num text-[13px] font-black not-italic text-alert">{accent}</em>
+    </Link>
   )
 }
 

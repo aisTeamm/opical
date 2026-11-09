@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from ai_schemas import AnalyzeContext, Metrics, OpicLevel, Question
 from core.config import Settings
+from core.model_catalog import ModelOption
 
 log = logging.getLogger(__name__)
 
@@ -113,8 +114,14 @@ def evaluate(
     context: AnalyzeContext,
     s: Settings,
     client: Any = None,
+    *,
+    model: ModelOption | None = None,
 ) -> LlmEvaluation:
-    """형식 위반이면 1회 다시 요청한다. API 오류·타임아웃은 바로 LlmFailed."""
+    """형식 위반이면 1회 다시 요청한다. API 오류·타임아웃은 바로 LlmFailed.
+    model이 없으면 Settings.openai_feedback_model, reasoning_effort는 목록에 있을 때만 보낸다."""
+    extra: dict[str, Any] = {}
+    if model and model.reasoning_effort:
+        extra["reasoning_effort"] = model.reasoning_effort
     if client is None:
         from openai import OpenAI
 
@@ -132,12 +139,13 @@ def evaluate(
     for _ in range(2):
         try:
             resp = client.chat.completions.create(
-                model=s.openai_feedback_model,
+                model=model.id if model else s.openai_feedback_model,
                 messages=messages,
                 response_format={
                     "type": "json_schema",
                     "json_schema": {"name": "evaluation", "strict": True, "schema": OUTPUT_SCHEMA},
                 },
+                **extra,
             )
         except Exception as e:  # openai.APIError, 타임아웃, 연결 오류
             raise LlmFailed(type(e).__name__) from e

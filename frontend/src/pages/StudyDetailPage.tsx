@@ -1,59 +1,47 @@
-// 스터디 상세 (시연용 고정 데이터)
-import { Avatar, Chip, MiniEgg, PageHeader, SectionTitle } from '@/components/Page'
+// 스터디 상세: 멤버별 이번 주 알과 주간 목표 달성, 오늘 인증(알을 놓은 멤버). 녹음 답변은 공유하지 않는다
+import { useParams } from 'react-router'
+import { Avatar, Chip, PageHeader, SectionTitle } from '@/components/Page'
+import { MemberRows } from '@/components/Study'
 import { card } from '@/components/ui'
-import { MEMBERS } from '@/features/demo/data'
-
-const FEED = [
-  { name: '픽알', when: '방금', text: '오늘의 연습 · 카페 묘사로 알을 놓았어요', shared: '1:24', comments: 2 },
-  { name: '기정', when: '1시간 전', text: '실전 모의고사 4회차를 마쳤어요', comments: 5 },
-  { name: '지원', when: '오늘 아침', text: '유형별 연습 · 묘사로 알을 놓았어요', shared: '0:58', comments: 0 },
-]
+import { useStudy } from '@/features/practice/api'
+import { studyInfo } from '@/lib/study'
 
 export default function StudyDetailPage() {
+  const { studyId = '' } = useParams()
+  const { data: s, isPending } = useStudy(studyId)
+
+  if (isPending) return <p className="p-10 text-center text-muted">불러오는 중…</p>
+  if (!s) return <p className="p-10 text-center text-muted">스터디를 찾을 수 없어요</p>
+  const certified = s.members.filter((m) => m.today)
+  const achieved = s.members.filter((m) => m.eggs_this_week >= s.weekly_goal).length
+
   return (
     <section>
-      <PageHeader title="IH 정복반" right={<Chip>6명</Chip>} />
+      <PageHeader title={s.name} right={<Chip>{s.member_count}명</Chip>} />
+      <p className="-mt-1.5 mb-3 text-xs text-muted">{studyInfo(s)}</p>
+
       <div className={`${card} px-4 py-3.5`}>
         <div className="mb-1.5 flex items-center justify-between">
           <b className="text-[17px]">이번 주 알</b>
-          <span className="text-[11.5px] text-muted">주 4일 목표</span>
+          <span className="text-[11.5px] text-muted">
+            주 {s.weekly_goal}일 목표 · <b className="text-sage">달성 {achieved}명</b>
+          </span>
         </div>
-        {MEMBERS.map(([name, eggs, today]) => (
-          <div
-            key={name}
-            className="grid grid-cols-[32px_46px_1fr_auto] items-center gap-2 border-b border-dashed border-line py-2 last:border-0"
-          >
-            <Avatar name={name} />
-            <b className="text-[13.5px]">{name}</b>
-            <span className="flex gap-[3px]">
-              {Array.from({ length: eggs }, (_, i) => (
-                <MiniEgg key={i} size={14} />
-              ))}
-            </span>
-            {today && <em className="text-[11px] font-bold not-italic text-[#3e8a6e]">오늘 ✓</em>}
-          </div>
-        ))}
+        <MemberRows members={s.members} goal={s.weekly_goal} />
       </div>
 
-      <SectionTitle>인증 피드</SectionTitle>
-      {FEED.map((f) => (
-        <div key={f.name + f.when} className={`${card} mb-3.5 px-4 py-3.5`}>
-          <div className="mb-1.5 flex items-center gap-2">
-            <Avatar name={f.name} />
-            <b>{f.name}</b>
-            <span className="ml-auto text-[11.5px] text-muted">{f.when}</span>
-          </div>
-          <p className="text-[13.5px]">{f.text}</p>
-          {f.shared && (
-            <div className="mt-2.5 flex items-center gap-2.5 rounded-2xl bg-soft p-2 text-[12.5px]">
-              <span className={`${card} grid h-8 w-8 place-items-center rounded-full! text-xs text-sage`}>▶</span>
-              <span>공유한 답변 · {f.shared}</span>
-            </div>
-          )}
-          <p className="mt-2 text-xs text-muted">💬 댓글 {f.comments}</p>
+      <SectionTitle hint="그날 알을 놓으면 자동으로 올라가요">오늘 인증</SectionTitle>
+      {certified.length === 0 && (
+        <p className="py-4 text-center text-sm text-muted">아직 오늘 알을 놓은 멤버가 없어요</p>
+      )}
+      {certified.map((m) => (
+        <div key={m.user_id} className={`${card} mb-3.5 flex items-center gap-2.5 px-4 py-3.5`}>
+          <Avatar name={m.name} />
+          <p className="text-[13.5px]">
+            <b>{m.name}</b>님이 오늘 연습해서 알을 놓았어요
+          </p>
         </div>
       ))}
-      <div className="mt-1 rounded-2xl bg-soft px-4 py-3.5 text-[13px] text-faint">댓글 남기기…</div>
     </section>
   )
 }

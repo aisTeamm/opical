@@ -13,7 +13,7 @@ TargetLevel = Literal["IM1", "IM2", "IM3", "IH", "AL"]
 
 class ProfileIn(BaseModel):
     target_level: TargetLevel
-    exam_date: date | None
+    exam_date: date | None  # 다가오는 시험일 (exams 테이블에 저장)
     survey_topics: list[SurveyTopic] = Field(min_length=3)
     self_level: int = Field(ge=1, le=6)
 

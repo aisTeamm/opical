@@ -1,10 +1,8 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR: 원칙 IV 재정의·확장, VI에 server/ 추가)
-- Modified principles: IV. 상태 계약 고정 → IV. 데이터 계약 고정 (ai_schemas.py 기준, done/failed)
-  VI. 이식 가능한 구조 — server/ 어댑터 항목 추가
-- Added sections: 없음
-- Removed sections: 없음
+- Version change: 1.1.0 → 1.2.0 (MINOR: 원칙 III 일반화, 기술 제약 확장)
+- Modified principles: III. STT 원본 재사용 — azure_raw → stt_raw (Azure/OpenAI)
+- Modified sections: 기술 제약 — OpenAI STT 기본, Azure 설정 토글, VAD 시간 지표, 모델 목록 파일
 - Templates: 수정 불필요 (✅)
 - Deferred TODOs: 배포 형태(HTTP AI 서버 vs opical SQS 워커) 팀 결정
 -->
@@ -30,8 +28,8 @@ Sync Impact Report
 
 ### III. STT 원본 재사용
 
-- Azure 원본 응답(`azure_raw`)은 분석마다 보존한다.
-- 재분석(`reuse_raw=True`)이고 `azure_raw`가 있으면 STT를 다시 호출하지 MUST NOT.
+- 받아쓰기 원본 응답(`stt_raw` — Azure 세그먼트 또는 OpenAI transcription 응답)은 분석마다 보존한다.
+- 재분석·재평가에 `stt_raw`가 주어지면 STT를 다시 호출하지 MUST NOT.
 - 각 분석 단계는 멱등이어야 MUST (같은 메시지를 두 번 처리해도 결과가 같음).
 
 근거: STT 호출은 비용·지연이 가장 크고, 지표·규칙 변경 시 재계산만 하면 된다.
@@ -80,8 +78,11 @@ Sync Impact Report
 ## 기술 제약
 
 - Python 3.12, `uv`로 의존성 관리, `ruff`(line-length 100)와 `pytest` 사용.
-- STT: Azure Speech SDK 연속 인식 + 자유 발화 발음 평가, 언어 `en-US`, 입력은 16kHz 모노 WAV.
-- LLM: OpenAI API, 모델 이름은 `Settings`로 지정하며 출력은 JSON 스키마로 강제한다.
+- STT: 기본은 OpenAI transcription(모델은 `core/models.yaml`). Azure Speech(발음 평가)는
+  `azure_enabled` 설정으로만 켠다. 입력은 16kHz 모노 WAV.
+- 시간 지표(답변 길이·침묵)는 받아쓰기 모델과 무관하게 음성 파일의 말소리 구간(VAD)에서 계산한다.
+- LLM: OpenAI API, 모델 후보는 `core/models.yaml`로 관리하며 목록 밖 모델은 쓰지 MUST NOT.
+  출력은 JSON 스키마로 강제한다.
 - 문서(스펙·계획·작업)는 한국어로 작성한다.
 
 ## 개발 흐름과 품질 게이트
@@ -99,4 +100,4 @@ Sync Impact Report
   (원칙 삭제·재정의 MAJOR, 원칙 추가·확장 MINOR, 문구 수정 PATCH).
 - `/speckit-plan`의 Constitution Check와 `/speckit-analyze`에서 원칙 준수를 확인한다.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-11-08
+**Version**: 1.2.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-11-09

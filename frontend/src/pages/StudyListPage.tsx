@@ -1,16 +1,35 @@
-// 스터디 탭 (시연용 고정 데이터)
-import { Link } from 'react-router'
-import { Avatar, Chip, MiniEgg, PageHeader, SectionTitle } from '@/components/Page'
+// 스터디 탭: 내 스터디(멤버별 이번 주 알), 모집 중인 스터디(참여)
+import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { Chip, PageHeader, SectionTitle } from '@/components/Page'
+import { MemberNests } from '@/components/Study'
 import { card, smallBtn } from '@/components/ui'
-import { MEMBERS } from '@/features/demo/data'
-
-const RECRUITING = [
-  ['AL 도전 직장인반', '목표 AL · 12월 시험 · 4/6명 · 주 3일'],
-  ['IM2 첫 시험반', '목표 IM2 · 11월 시험 · 2/5명 · 주 5일'],
-  ['새벽 6시 오픽', '목표 IH · 상시 · 5/8명 · 주 4일'],
-]
+import { joinStudy, useStudies } from '@/features/practice/api'
+import { ApiError } from '@/lib/http'
+import { studyInfo } from '@/lib/study'
 
 export default function StudyListPage() {
+  const { data, isPending } = useStudies()
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const [joining, setJoining] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const join = async (id: number) => {
+    setJoining(id)
+    setError(null)
+    try {
+      await joinStudy(id)
+      await queryClient.invalidateQueries({ queryKey: ['studies'] })
+      navigate(`/studies/${id}`)
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : '참여하지 못했어요. 다시 눌러 주세요.')
+    } finally {
+      setJoining(null)
+    }
+  }
+
   return (
     <section>
       <PageHeader
@@ -22,38 +41,47 @@ export default function StudyListPage() {
           </Link>
         }
       />
+      {isPending && <p className="p-6 text-center text-sm text-muted">불러오는 중…</p>}
+
       <SectionTitle>내 스터디</SectionTitle>
-      <Link to="/studies/ih" className={`${card} block px-4 py-3.5`}>
-        <div className="mb-1.5 flex items-center justify-between">
-          <b className="text-[17px]">IH 정복반</b>
-          <Chip>목표 IH · 11월 말 시험</Chip>
-        </div>
-        <p className="text-[11.5px] text-muted">이번 주 · 주 4일 목표</p>
-        <div className="mt-2 grid grid-cols-6 gap-1.5">
-          {MEMBERS.map(([name, eggs]) => (
-            <div key={name} className="flex flex-col items-center gap-1">
-              <Avatar name={name} />
-              <span className="flex min-h-7 max-w-11 flex-wrap justify-center gap-px">
-                {Array.from({ length: eggs }, (_, i) => (
-                  <MiniEgg key={i} />
-                ))}
-              </span>
+      {data?.mine.length === 0 && (
+        <p className="py-4 text-center text-sm text-muted">아직 들어간 스터디가 없어요. 아래에서 참여해 볼까요?</p>
+      )}
+      {data?.mine.map((s) => {
+        const me = s.members.find((m) => m.is_me)
+        const achieved = s.members.filter((m) => m.eggs_this_week >= s.weekly_goal).length
+        return (
+          <Link key={s.id} to={`/studies/${s.id}`} className={`${card} mb-3.5 block px-4 py-3.5`}>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <b className="text-[17px]">{s.name}</b>
+              <Chip>목표 {s.target_level}</Chip>
             </div>
-          ))}
-        </div>
-        <p className="mt-2.5 text-[12.5px] font-bold text-[#3e8a6e]">오늘 연습해서 자동으로 인증됐어요</p>
-      </Link>
+            <p className="text-[11.5px] text-muted">
+              이번 주 · 주 {s.weekly_goal}일 목표 · 달성 {achieved}/{s.member_count}명
+              {me && ` · 나 ${Math.min(me.eggs_this_week, s.weekly_goal)}/${s.weekly_goal}일`}
+            </p>
+            <MemberNests members={s.members} />
+            <p className="mt-2.5 text-[12.5px] font-bold text-[#3e8a6e]">
+              {me?.today ? '오늘 연습해서 자동으로 인증됐어요' : '오늘 알을 놓으면 자동으로 인증돼요'}
+            </p>
+          </Link>
+        )
+      })}
 
       <SectionTitle>모집 중인 스터디</SectionTitle>
-      {RECRUITING.map(([name, info]) => (
-        <div key={name} className={`${card} mb-3.5 flex items-center justify-between gap-2.5 px-4 py-3.5`}>
+      {data?.open.length === 0 && <p className="py-4 text-center text-sm text-muted">지금 모집 중인 스터디가 없어요</p>}
+      {data?.open.map((s) => (
+        <div key={s.id} className={`${card} mb-3.5 flex items-center justify-between gap-2.5 px-4 py-3.5`}>
           <div>
-            <b className="text-[15px]">{name}</b>
-            <p className="text-xs text-muted">{info}</p>
+            <b className="text-[15px]">{s.name}</b>
+            <p className="text-xs text-muted">{studyInfo(s)}</p>
           </div>
-          <button className={`${smallBtn} flex-none basis-16`}>참여</button>
+          <button className={`${smallBtn} flex-none basis-16`} disabled={joining !== null} onClick={() => void join(s.id)}>
+            {joining === s.id ? '…' : '참여'}
+          </button>
         </div>
       ))}
+      {error && <p className="text-center text-[12.5px] font-bold text-alert">{error}</p>}
     </section>
   )
 }
