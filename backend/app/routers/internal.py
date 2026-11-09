@@ -15,15 +15,18 @@ from core.schemas.ai import CallbackPayload
 
 router = APIRouter(prefix="/internal", include_in_schema=False)
 
+# AI 서버(ai_part/server/callback.py)가 보내는 헤더 이름
+CALLBACK_HEADER = "X-AI-Callback-Token"
+
 
 @router.post("/ai/callback", status_code=204)
 def ai_callback(
     body: Annotated[dict[str, Any], Body()],
     db: DB,
-    x_callback_secret: Annotated[str, Header()] = "",
+    token: Annotated[str, Header(alias=CALLBACK_HEADER)] = "",
 ) -> Response:
     # 1. 비밀 헤더 확인
-    if not hmac.compare_digest(x_callback_secret, get_settings().callback_secret):
+    if not hmac.compare_digest(token, get_settings().callback_token):
         raise AppError(401, "UNAUTHORIZED", "invalid callback secret")
     try:
         payload = CallbackPayload.model_validate(body)

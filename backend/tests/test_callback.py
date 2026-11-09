@@ -3,6 +3,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.routers.internal import CALLBACK_HEADER
 from mock_ai import make_result
 
 client = TestClient(app)
@@ -10,7 +11,7 @@ URL = "/api/v1/internal/ai/callback"
 
 
 def test_callback_rejects_wrong_secret() -> None:
-    res = client.post(URL, json={}, headers={"X-Callback-Secret": "nope"})
+    res = client.post(URL, json={}, headers={CALLBACK_HEADER: "nope"})
     assert res.status_code == 401
 
 
@@ -18,7 +19,7 @@ def test_callback_rejects_invalid_payload() -> None:
     from core.config import get_settings
 
     res = client.post(
-        URL, json={"job_id": "x"}, headers={"X-Callback-Secret": get_settings().callback_secret}
+        URL, json={"job_id": "x"}, headers={CALLBACK_HEADER: get_settings().callback_token}
     )
     assert res.status_code == 400
 

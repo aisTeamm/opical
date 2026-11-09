@@ -31,7 +31,8 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - 프론트 `frontend/`: React 18 + Vite + TypeScript, Tailwind v4, TanStack Query, zustand, react-router 7
 - 백엔드 `backend/`: FastAPI, SQLAlchemy 2.0 + Alembic, Neon PostgreSQL (psycopg), boto3 (S3), httpx, uv
 - 실행 환경: 전부 로컬. Vite가 `/api`를 `localhost:8000`으로 넘겨 주므로 같은 출처다 (CORS 설정 없음)
-- AI 콜백을 받을 때만 백엔드에 임시 터널을 쓴다. 콜백 주소는 백엔드 환경 변수에서 꺼내 요청의 `callback_url`에 담아 보내므로, 주소가 바뀌면 `.env`만 고친다
+- 진짜 AI 서버는 팀원 코드 `ai_part/`(같은 레포)를 노트북에서 `--port 8200`으로 띄운다. 그래서 터널이 필요 없다. 백엔드 `AI_BASE_URL`만 가짜 AI(:8100)와 진짜 AI(:8200) 사이에서 바꾼다
+- 콜백 인증은 `X-AI-Callback-Token` 헤더. 백엔드 `.env`와 `ai_part/.env`의 `CALLBACK_TOKEN`을 같은 값으로 둔다
 
 ## 확정한 규칙
 
@@ -60,6 +61,7 @@ cp .env.example .env                 # DATABASE_URL(Neon), JWT_SECRET, AWS 키 �
 uv sync
 uv run uvicorn app.main:app --reload --port 8000
 uv run uvicorn mock_ai:app --port 8100   # 가짜 AI (3초 뒤 프로토타입 예시 결과로 콜백)
+# 진짜 AI (ai_part/): cd ai_part && uv run uvicorn server.app:app --port 8200
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 uv run alembic revision --autogenerate -m "..." && uv run alembic upgrade head
 uv run python -m app.export_openapi  # API를 바꾸면 실행 → 프론트에서 npm run gen:api

@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 import httpx
 from fastapi import BackgroundTasks, FastAPI
 
+from app.routers.internal import CALLBACK_HEADER
 from core.config import get_settings
 from core.schemas import ai
 
@@ -208,7 +209,7 @@ def send_callback(req: ai.AnalyzeRequest) -> None:
     httpx.post(
         str(req.callback_url),
         json=payload.model_dump(mode="json"),
-        headers={"X-Callback-Secret": get_settings().callback_secret},
+        headers={CALLBACK_HEADER: get_settings().callback_token},
         timeout=10,
     )
 
