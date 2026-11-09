@@ -97,6 +97,7 @@ export default function PracticeRunPage() {
       void queryClient.invalidateQueries({ queryKey: ['home'] })
       void queryClient.invalidateQueries({ queryKey: ['carton'] })
       void queryClient.invalidateQueries({ queryKey: ['records'] })
+      void queryClient.invalidateQueries({ queryKey: ['studies'] }) // 오늘 인증
       leaving.current = true
       navigate(`/analyze/${attempt.attempt_id}`, { replace: true })
     } catch (e) {

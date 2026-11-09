@@ -22,9 +22,9 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 4. 홈으로 돌아오면 알 놓기 연출, 다이얼 (판 30칸)
 5. 유형별 연습(`/practice/run?mode=type&type=묘사`) → 결과에서 같은 문항 다시 해보기(`mode=retry`, 하루 3번) → 3번째 뒤 "비슷한 문항으로"
 
-**보는 화면만 (고정 데이터, `frontend/src/features/demo/data.ts`)**: 모의고사, 스터디, 기록 탭의 모의고사 항목과 예상 수준 그래프. 기록 탭의 연습 목록은 실제 데이터(`GET /records`, 누르면 `/result/:id`). MY 내 공간과 판 펼쳐 보기는 실제 알 데이터(`GET /me/carton`)를 쓴다
+**보는 화면만 (고정 데이터, `frontend/src/features/demo/data.ts`)**: 모의고사, 기록 탭의 모의고사 항목과 예상 수준 그래프. 기록 탭의 연습 목록은 실제 데이터(`GET /records`, 누르면 `/result/:id`). MY 내 공간과 판 펼쳐 보기는 실제 알 데이터(`GET /me/carton`)를 쓴다
 
-**이번에 하지 않는 것**: 모의고사 실제 진행, 스터디 기능, 문항 추천 규칙(최근 7일·난이도), 시간대 처리 (Asia/Seoul 고정), 60초 실패 처리와 다시 분석하기, 내 공간 단계 계산, 배포, 정리 작업, S3 수명 주기 규칙
+**이번에 하지 않는 것**: 모의고사 실제 진행, 스터디 피드·댓글·답변 공유, 문항 추천 규칙(최근 7일·난이도), 시간대 처리 (Asia/Seoul 고정), 60초 실패 처리와 다시 분석하기, 내 공간 단계 계산, 배포, 정리 작업, S3 수명 주기 규칙
 
 ## 스택
 
@@ -52,7 +52,8 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - 같은 문항은 하루 3번까지 (제출한 시도 기준, `POST /attempts`에서 409 `DAILY_LIMIT`). 다시 해보기 비교 한 줄은 AI 계약에 없어서, 오늘 같은 문항의 직전 시도(`previous`: 필러 수·고칠 곳 수)와 비교해 프론트가 만든다. 가짜 AI는 시도마다 나아진 결과를 준다(2번째 필러 0, 3번째 고칠 곳 0).
 - 오늘의 표현: `seed/expressions.csv`. 날짜로 하나를 고른다(모든 사용자 같음, `services/expressions.py`). "써 봤어요"는 AI 계약에 없어서, 결과 콜백 때 받아쓰기에 그날 표현 문구가 있는지 백엔드가 보고 `attempts.used_expression_id`에 남긴다. 표현 예문 음성은 `frontend/public/audio/expressions/{id}.m4a` (`python -m app.tts`).
 - 시험: `exams`(시험일·목표·받은 등급). 온보딩 시험일도 여기 저장한다(프로필에는 없음). MY 시험 카드 4가지 상태는 `services/exams.py`의 `card_state` (지난 시험 결과 입력 → 다가오는 시험 → 최근 결과 → 없음), 화면은 `/me/exam`.
-- MVP 테이블: `users`, `profiles`(온보딩 값, 행이 있으면 온보딩 완료), `exams`, `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
+- 스터디: `studies`, `study_members`. 멤버별 이번 주 알(월요일~오늘)과 "오늘 인증"은 저장하지 않고 `eggs`로 계산한다(알이 놓이면 자동 인증). 시연용 가짜 멤버는 `provider=demo` 사용자로 `demo_reset`이 만든다(로그인 불가). `demo_reset`은 `provider=kakao` 사용자를 고른다.
+- MVP 테이블: `users`, `profiles`(온보딩 값, 행이 있으면 온보딩 완료), `exams`, `studies`, `study_members`, `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
 - 화면 문구는 한국어 해요체로 쓰고, 죄책감을 주는 표현("못했어요", "부족해요")은 쓰지 않는다.
 
 ## 명령어

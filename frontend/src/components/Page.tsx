@@ -72,7 +72,7 @@ export function ChipGroup({ items, initial = 0, wrap = false }: { items: string[
 export function MiniEgg({ size = 11 }: { size?: number }) {
   return (
     <svg viewBox="0 0 100 120" style={{ width: size, height: size * 1.2 }} aria-hidden>
-      <path d="M50 5C77 5 94 50 94 74C94 100 74 116 50 116C26 116 6 100 6 74C6 50 23 5 50 5Z" fill="#F2DDBF" />
+      <path d="M50 5C77 5 94 50 94 74C94 100 74 116 50 116C26 116 6 100 6 74C6 50 23 5 50 5Z" fill="#F2DDBF" stroke="#D3AF7F" strokeWidth="7" />
       <ellipse cx="32" cy="34" rx="8" ry="15" fill="#fff" opacity=".8" transform="rotate(22 32 34)" />
     </svg>
   )

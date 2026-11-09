@@ -13,6 +13,7 @@ from app.routers import (
     internal,
     practice,
     records,
+    studies,
     users,
 )
 from core.schemas.common import ErrorResponse
@@ -30,8 +31,8 @@ def create_app() -> FastAPI:
         responses={400: {"model": ErrorResponse}, 401: {"model": ErrorResponse}},
     )
     register_error_handlers(app)
-    routers = (health, auth, users, exams, home, practice, attempts, expressions, records, internal)
-    for m in routers:
+    routers = (health, auth, users, exams, home, practice, attempts, expressions, records, studies)
+    for m in (*routers, internal):
         app.include_router(m.router, prefix=API_PREFIX)
     return app
 

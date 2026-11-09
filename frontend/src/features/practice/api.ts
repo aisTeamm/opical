@@ -15,6 +15,9 @@ import type {
   ProfileOut,
   QuestionOut,
   RecordItem,
+  StudyIn,
+  StudyList,
+  StudyOut,
   SubmitResponse,
 } from '@/api/types'
 import { request } from '@/lib/http'
@@ -79,6 +82,22 @@ export function registerExam(body: ExamIn): Promise<ExamOut> {
 
 export function updateExam(id: number, body: ExamPatch): Promise<ExamOut> {
   return request<ExamOut>(`/me/exams/${id}`, { method: 'PATCH', body: JSON.stringify(body) })
+}
+
+export function useStudies() {
+  return useQuery({ queryKey: ['studies'], queryFn: () => request<StudyList>('/studies') })
+}
+
+export function useStudy(id: string) {
+  return useQuery({ queryKey: ['studies', id], queryFn: () => request<StudyOut>(`/studies/${id}`) })
+}
+
+export function createStudy(body: StudyIn): Promise<StudyOut> {
+  return request<StudyOut>('/studies', { method: 'POST', body: JSON.stringify(body) })
+}
+
+export function joinStudy(id: number): Promise<StudyOut> {
+  return request<StudyOut>(`/studies/${id}/join`, { method: 'POST' })
 }
 
 export function useCarton() {

@@ -32,3 +32,7 @@ export type ExamOut = Schemas['ExamOut']
 export type ExamIn = Schemas['ExamIn']
 export type ExamPatch = Schemas['ExamPatch']
 export type ResultLevel = NonNullable<ExamPatch['result_level']>
+export type StudyList = Schemas['StudyList']
+export type StudyOut = Schemas['StudyOut']
+export type StudyIn = Schemas['StudyIn']
+export type MemberWeek = Schemas['MemberWeek']
