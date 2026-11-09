@@ -53,6 +53,7 @@ OPIc 말하기 연습 웹앱. 매일 1문항을 녹음하면 AI가 분석하고,
 - 오늘의 표현: `seed/expressions.csv`. 날짜로 하나를 고른다(모든 사용자 같음, `services/expressions.py`). "써 봤어요"는 AI 계약에 없어서, 결과 콜백 때 받아쓰기에 그날 표현 문구가 있는지 백엔드가 보고 `attempts.used_expression_id`에 남긴다. 표현 예문 음성은 `frontend/public/audio/expressions/{id}.m4a` (`python -m app.tts`).
 - 시험: `exams`(시험일·목표·받은 등급). 온보딩 시험일도 여기 저장한다(프로필에는 없음). MY 시험 카드 4가지 상태는 `services/exams.py`의 `card_state` (지난 시험 결과 입력 → 다가오는 시험 → 최근 결과 → 없음), 화면은 `/me/exam`.
 - 스터디: `studies`, `study_members`. 멤버별 이번 주 알(월요일~오늘)과 "오늘 인증"은 저장하지 않고 `eggs`로 계산한다(알이 놓이면 자동 인증). 주간 목표 달성(알 개수 ≥ 주간 목표)도 화면에서 계산한다. **녹음 답변은 스터디에 공유하지 않는다** (모르는 사람끼리 목소리를 듣는 부담, 개인정보) — 그래서 답변 공유 설정은 없앴다. 대신 응원 👏(`study_cheers`): 오늘 알을 놓은 다른 멤버에게 하루 한 번, 글 없이 누가 응원했는지만 남긴다. 시연용 가짜 멤버는 `provider=demo` 사용자로 `demo_reset`이 만든다(로그인 불가). `demo_reset`은 `provider=kakao` 사용자를 고른다.
+- 녹음 관리(`/me/recordings`): 녹음은 S3에만 있고 기기에는 저장하지 않는다(녹음 직후 업로드 전까지 브라우저 메모리에만). 하나·전체 지우기는 S3 파일을 지우고 `attempts.audio_deleted_at`만 남긴다. 받아쓰기·피드백·기록·알은 남는다. S3 버킷의 버전 관리는 꺼 두어야 완전히 지워진다.
 - MVP 테이블: `users`, `profiles`(온보딩 값, 행이 있으면 온보딩 완료), `exams`, `studies`, `study_members`, `questions`, `expressions`, `attempts`, `eggs`. 다른 테이블은 그 기능을 만들 때 추가한다.
 - 화면 문구는 한국어 해요체로 쓰고, 죄책감을 주는 표현("못했어요", "부족해요")은 쓰지 않는다.
 

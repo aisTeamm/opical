@@ -14,6 +14,7 @@ const MockResultPage = lazy(() => import('@/pages/MockResultPage'))
 const RecordMockPage = lazy(() => import('@/pages/RecordMockPage'))
 const CartonPage = lazy(() => import('@/pages/CartonPage'))
 const ExamPage = lazy(() => import('@/pages/ExamPage'))
+const RecordingsPage = lazy(() => import('@/pages/RecordingsPage'))
 const InfoPage = lazy(() => import('@/pages/InfoPage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const ExpressionsPage = lazy(() => import('@/pages/ExpressionsPage'))
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
           { path: '/me', element: s(<MyPage />) },
           { path: '/me/carton', element: s(<CartonPage />) },
           { path: '/me/exam', element: s(<ExamPage />) },
+          { path: '/me/recordings', element: s(<RecordingsPage />) },
           { path: '/me/info', element: s(<InfoPage />) },
           { path: '/me/settings', element: s(<SettingsPage />) },
           { path: '/expressions', element: s(<ExpressionsPage />) },

@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ExpressionTip } from '@/components/Expression'
 import { BackButton } from '@/components/Page'
 import { card, cta, smallBtn } from '@/components/ui'
@@ -233,34 +234,19 @@ export default function PracticeRunPage() {
       <ExpressionTip label="오늘의 표현 써 보기" />
 
       {blocker.state === 'blocked' && (
-        <QuitDialog
-          onQuit={() => {
+        <ConfirmDialog
+          title="연습을 그만할까요?"
+          body="지금 나가면 녹음한 답변이 저장되지 않아요."
+          confirmLabel="그만하기"
+          cancelLabel="계속하기"
+          onConfirm={() => {
             stopQuestion.current()
             recorder.reset()
             blocker.proceed()
           }}
-          onStay={() => blocker.reset()}
+          onCancel={() => blocker.reset()}
         />
       )}
-    </div>
-  )
-}
-
-function QuitDialog({ onQuit, onStay }: { onQuit: () => void; onStay: () => void }) {
-  return (
-    <div className="fixed inset-0 z-20 mx-auto grid max-w-[430px] place-items-center bg-[#4a3b2c55] p-6">
-      <div role="dialog" aria-modal="true" className={`${card} w-full px-5 pb-[18px] pt-6 text-center`}>
-        <b className="block text-lg font-black">연습을 그만할까요?</b>
-        <p className="mb-1.5 mt-2 text-[13.5px] text-muted">지금 나가면 녹음한 답변이 저장되지 않아요.</p>
-        <div className="mt-3 flex gap-2.5">
-          <button className={`${card} flex-1 py-3.5 text-[15px] font-black`} onClick={onQuit}>
-            그만하기
-          </button>
-          <button className="flex-1 rounded-xl bg-sage py-3.5 text-[15px] font-black text-white" onClick={onStay}>
-            계속하기
-          </button>
-        </div>
-      </div>
     </div>
   )
 }

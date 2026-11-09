@@ -41,13 +41,11 @@ export default function InfoPage() {
       <Link to="/onboarding" className={`${secondaryBtn} block`}>
         목표·설문 다시 하기
       </Link>
-      <SectionTitle>데이터</SectionTitle>
-      <Rows
-        rows={[
-          ['녹음 파일 관리', '›'],
-          ['녹음 전체 삭제', <span key="delete" className="text-alert">삭제</span>],
-        ]}
-      />
+      <SectionTitle hint="녹음은 기기에 저장되지 않아요">데이터</SectionTitle>
+      <Link to="/me/recordings" className={`${card} flex items-center justify-between px-4 py-3 text-sm`}>
+        <span>녹음 파일 관리 · 전체 삭제</span>
+        <b>›</b>
+      </Link>
     </section>
   )
 }
