@@ -7,7 +7,7 @@ from core.models.exam import Exam
 from core.models.expression import Expression
 from core.models.profile import Profile
 from core.models.question import Question
-from core.models.study import Study, StudyMember
+from core.models.study import Study, StudyCheer, StudyMember
 from core.models.user import User
 
 __all__ = [
@@ -19,6 +19,7 @@ __all__ = [
     "Profile",
     "Question",
     "Study",
+    "StudyCheer",
     "StudyMember",
     "User",
 ]

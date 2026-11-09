@@ -100,6 +100,13 @@ export function joinStudy(id: number): Promise<StudyOut> {
   return request<StudyOut>(`/studies/${id}/join`, { method: 'POST' })
 }
 
+/** 응원 👏 보내기·취소. 바뀐 스터디를 돌려준다 */
+export function cheer(studyId: number, toUserId: number, on: boolean): Promise<StudyOut> {
+  return on
+    ? request<StudyOut>(`/studies/${studyId}/cheers`, { method: 'POST', body: JSON.stringify({ to_user_id: toUserId }) })
+    : request<StudyOut>(`/studies/${studyId}/cheers/${toUserId}`, { method: 'DELETE' })
+}
+
 export function useCarton() {
   return useQuery({ queryKey: ['carton'], queryFn: () => request<CartonOut>('/me/carton') })
 }
