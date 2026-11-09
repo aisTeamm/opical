@@ -1,5 +1,4 @@
-// 업로드는 이 모듈에서만 한다 (frontend/CLAUDE.md). 서명 URL로 S3에 직접 PUT (절대 규칙 7)
-// TODO(feature/fe-*-upload-queue): 오프라인 보관, 진행 상태 store, complete 호출
+// 녹음 업로드: 백엔드가 준 presigned URL로 S3에 직접 PUT, 실패하면 잠깐 쉬었다 다시
 export const MAX_UPLOAD_RETRIES = 3
 
 export async function putWithRetry(

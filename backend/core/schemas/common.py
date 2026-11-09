@@ -10,7 +10,7 @@ class ErrorBody(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    """docs/API.md §0-1 공통 에러 형식."""
+    """공통 에러 형식."""
 
     error: ErrorBody
 

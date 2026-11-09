@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """환경 변수 (docs/CONTRIBUTING.md §7). 비밀 값은 서버에만 둔다."""
+    """환경 변수 (.env). 비밀 값은 서버에만 둔다."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

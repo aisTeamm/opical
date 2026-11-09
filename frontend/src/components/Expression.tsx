@@ -1,5 +1,5 @@
 // 오늘의 표현 카드 (홈) · 짧은 안내 상자 (연습·분석 대기 화면)
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ExpressionOut } from '@/api/types'
 import { card } from '@/components/ui'
 import { useTodayExpression } from '@/features/practice/api'
@@ -7,14 +7,15 @@ import { useTodayExpression } from '@/features/practice/api'
 export function PlayButton({ url, size = 32 }: { url: string; size?: number }) {
   const audio = useRef<HTMLAudioElement | null>(null)
   const [playing, setPlaying] = useState(false)
+  useEffect(() => () => audio.current?.pause(), []) // 화면을 떠나면 멈춘다
   const toggle = () => {
     audio.current ??= Object.assign(new Audio(url), { onended: () => setPlaying(false) })
     if (playing) {
       audio.current.pause()
       setPlaying(false)
     } else {
-      void audio.current.play()
       setPlaying(true)
+      audio.current.play().catch(() => setPlaying(false)) // 파일이 없거나 재생이 막히면 원래대로
     }
   }
   return (

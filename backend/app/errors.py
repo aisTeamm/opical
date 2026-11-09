@@ -1,4 +1,4 @@
-"""공통 에러 (docs/API.md §0-1). 라우터·서비스는 AppError를 raise 한다."""
+"""공통 에러 형식 {"error": {code, message, details}}. 라우터·서비스는 AppError를 raise 한다."""
 
 from typing import Any
 

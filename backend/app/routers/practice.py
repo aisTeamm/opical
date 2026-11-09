@@ -39,7 +39,13 @@ def today_question(user: CurrentUser, db: DB) -> QuestionOut:
         .select_from(Attempt)
         .where(Attempt.user_id == user.id, Attempt.mode == "today", Attempt.status != "canceled")
     )
-    return to_out(questions[(done or 0) % len(questions)])
+    # 유형별·다시 해보기로 오늘 3번 다 한 문항은 건너뛴다 (분석받기에서 막히지 않게)
+    counts = today_counts(db, user.id, datetime.now(ZoneInfo(user.timezone)).date())
+    start = (done or 0) % len(questions)
+    for q in questions[start:] + questions[:start]:
+        if counts.get(q.id, 0) < DAILY_LIMIT:
+            return to_out(q)
+    raise AppError(409, "DAILY_LIMIT", "오늘 연습할 수 있는 문항을 모두 했어요")
 
 
 # 제출한 시도 (그만두거나 업로드만 하고 멈춘 것은 세지 않는다)

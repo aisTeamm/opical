@@ -404,7 +404,7 @@ export interface components {
         };
         /**
          * ErrorResponse
-         * @description docs/API.md §0-1 공통 에러 형식.
+         * @description 공통 에러 형식.
          */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
