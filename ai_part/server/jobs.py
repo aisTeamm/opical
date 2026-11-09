@@ -24,7 +24,13 @@ def s3_download(bucket: str, key: str, dest: Path, s: Settings) -> None:
     import boto3
     from botocore.exceptions import ClientError
 
-    client = boto3.client("s3", region_name=s.aws_region, endpoint_url=s.aws_endpoint_url)
+    client = boto3.client(
+        "s3",
+        region_name=s.aws_region,
+        endpoint_url=s.aws_endpoint_url,
+        aws_access_key_id=s.aws_access_key_id,
+        aws_secret_access_key=s.aws_secret_access_key,
+    )
     try:
         client.download_file(bucket, key, str(dest))
     except ClientError as e:
