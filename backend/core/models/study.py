@@ -27,3 +27,16 @@ class StudyMember(TimestampMixin, Base):
         ForeignKey("studies.id", ondelete="CASCADE"), primary_key=True
     )
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+
+
+class StudyCheer(TimestampMixin, Base):
+    """응원 👏: 오늘 알을 놓은 멤버에게 하루 한 번. 글 없이 누가 응원했는지만 남긴다."""
+
+    __tablename__ = "study_cheers"
+
+    study_id: Mapped[int] = mapped_column(
+        ForeignKey("studies.id", ondelete="CASCADE"), primary_key=True
+    )
+    from_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    to_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    local_date: Mapped[date] = mapped_column(Date, primary_key=True)

@@ -92,7 +92,10 @@ def get_attempt(attempt_id: str, user: CurrentUser, db: DB) -> AttemptOut:
         previous=_previous_try(db, a),
         question=to_out(db.get(Question, a.question_id)),
         duration_sec=a.duration_sec,
-        audio_url=presign_download(a.s3_key) if a.status != "uploading" else None,
+        audio_url=presign_download(a.s3_key)
+        if a.status != "uploading" and a.audio_deleted_at is None
+        else None,
+        audio_deleted=a.audio_deleted_at is not None,
         result=a.result if a.status == "done" else None,
         error_code=a.error_code,
         used_today_expression=a.used_expression_id is not None,

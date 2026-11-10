@@ -4,6 +4,7 @@ import type {
   CartonOut,
   CreateAttemptRequest,
   CreateAttemptResponse,
+  DeletedCount,
   ExamIn,
   ExamOut,
   ExamPatch,
@@ -14,6 +15,7 @@ import type {
   ProfileIn,
   ProfileOut,
   QuestionOut,
+  RecordingItem,
   RecordItem,
   StudyIn,
   StudyList,
@@ -98,6 +100,22 @@ export function createStudy(body: StudyIn): Promise<StudyOut> {
 
 export function joinStudy(id: number): Promise<StudyOut> {
   return request<StudyOut>(`/studies/${id}/join`, { method: 'POST' })
+}
+
+/** 응원 👏 보내기·취소. 바뀐 스터디를 돌려준다 */
+export function cheer(studyId: number, toUserId: number, on: boolean): Promise<StudyOut> {
+  return on
+    ? request<StudyOut>(`/studies/${studyId}/cheers`, { method: 'POST', body: JSON.stringify({ to_user_id: toUserId }) })
+    : request<StudyOut>(`/studies/${studyId}/cheers/${toUserId}`, { method: 'DELETE' })
+}
+
+export function useRecordings() {
+  return useQuery({ queryKey: ['recordings'], queryFn: () => request<RecordingItem[]>('/me/recordings') })
+}
+
+/** id를 주면 하나, 안 주면 전부 지운다 (S3 파일 삭제, 텍스트 결과는 남음) */
+export function deleteRecordings(attemptId?: string): Promise<DeletedCount> {
+  return request<DeletedCount>(attemptId ? `/me/recordings/${attemptId}` : '/me/recordings', { method: 'DELETE' })
 }
 
 export function useCarton() {

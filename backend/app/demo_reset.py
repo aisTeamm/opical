@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.services.storage import delete_recording
 from core.db import get_engine
-from core.models import Attempt, Egg, Exam, Profile, Study, StudyMember, User
+from core.models import Attempt, Egg, Exam, Profile, Study, StudyCheer, StudyMember, User
 
 DEMO_NAME = "픽알"
 SHELF_EGGS = 60  # 다 찬 판 2개
@@ -44,6 +44,8 @@ DEMO_MEMBERS = [
     ("지원", 2, True),
     ("하늘", 4, False),
 ]
+# IH 정복반의 오늘 응원 (보낸 사람 → 받은 사람)
+DEMO_CHEERS = [("기정", "픽알"), ("지원", "픽알"), ("수민", "기정")]
 # (이름, 만든 사람, 목표, 시험일, 인원, 주간 목표, 멤버). "픽알"은 시연 계정
 DEMO_STUDIES = [
     (
@@ -87,6 +89,11 @@ def seed_studies(db: Session, user: User, today: date) -> None:
         db.add(s)
         db.flush()
         db.add_all(StudyMember(study_id=s.id, user_id=people[m].id) for m in members)
+        if name == "IH 정복반":
+            # 픽알이 오늘 연습해서 인증되면 보이는 응원. 기정·지원은 오늘 알이 있다
+            for frm, to in DEMO_CHEERS:
+                db.add(StudyCheer(study_id=s.id, from_user_id=people[frm].id,
+                                  to_user_id=people[to].id, local_date=today))  # fmt: skip
 
 
 def main() -> None:

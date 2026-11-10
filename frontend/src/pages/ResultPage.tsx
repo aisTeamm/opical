@@ -67,6 +67,11 @@ export default function ResultPage() {
         <p className="text-sm leading-relaxed">{q.text}</p>
       </div>
       {data.audio_url && <Player url={data.audio_url} durationSec={data.duration_sec} />}
+      {data.audio_deleted && (
+        <p className="mb-3.5 rounded-xl bg-soft px-4 py-3 text-center text-[12.5px] text-muted">
+          녹음을 지웠어요 · 받아 적힌 답변과 피드백은 남아 있어요
+        </p>
+      )}
 
       <SectionTitle hint="받아 적힌 텍스트 기준">내 답변</SectionTitle>
       <Answer result={r} />

@@ -19,6 +19,8 @@ class MemberWeek(BaseModel):
     eggs_this_week: int  # 이번 주(월요일부터) 알 개수
     today: bool  # 오늘 알을 놓았는지 (자동 인증)
     is_me: bool
+    cheered_by: list[str]  # 오늘 이 멤버를 응원한 사람 이름 (오늘 인증한 멤버만)
+    cheered_by_me: bool
 
 
 class StudyOut(BaseModel):
@@ -36,3 +38,7 @@ class StudyOut(BaseModel):
 class StudyList(BaseModel):
     mine: list[StudyOut]
     open: list[StudyOut]  # 자리가 남은, 내가 아직 안 들어간 스터디
+
+
+class CheerIn(BaseModel):
+    to_user_id: int

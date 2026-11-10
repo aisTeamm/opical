@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.deps import DB, CurrentUser
 from app.errors import AppError
-from core.models import Egg, Study, StudyMember, User
-from core.schemas.study import MemberWeek, StudyIn, StudyList, StudyOut
+from core.models import Egg, Study, StudyCheer, StudyMember, User
+from core.schemas.study import CheerIn, MemberWeek, StudyIn, StudyList, StudyOut
 
 router = APIRouter(prefix="/studies", tags=["studies"])
 
@@ -40,6 +40,14 @@ def member_weeks(db: Session, study_id: int, me: int, today: date) -> list[Membe
         count[uid] += 1
         if d == today:
             today_ids.add(uid)
+    name = {r.id: r.name for r in rows}
+    cheers: dict[int, list[int]] = {}
+    for c in db.scalars(
+        select(StudyCheer)
+        .where(StudyCheer.study_id == study_id, StudyCheer.local_date == today)
+        .order_by(StudyCheer.created_at)
+    ):
+        cheers.setdefault(c.to_user_id, []).append(c.from_user_id)
     members = [
         MemberWeek(
             user_id=r.id,
@@ -47,6 +55,11 @@ def member_weeks(db: Session, study_id: int, me: int, today: date) -> list[Membe
             eggs_this_week=count[r.id],
             today=r.id in today_ids,
             is_me=r.id == me,
+            # 응원은 오늘 인증한 멤버에게만 보인다 (탈퇴한 멤버의 응원은 이름 없이 빠진다)
+            cheered_by=[name[u] for u in cheers.get(r.id, []) if u in name]
+            if r.id in today_ids
+            else [],
+            cheered_by_me=me in cheers.get(r.id, []),
         )
         for r in sorted(rows, key=lambda r: r.created_at)
     ]
@@ -120,3 +133,46 @@ def get_study(study_id: int, user: CurrentUser, db: DB) -> StudyOut:
     if s is None:
         raise AppError(404, "NOT_FOUND", "스터디를 찾을 수 없어요")
     return to_out(db, s, user.id, _today(user), with_members=True)
+
+
+def _require_member(db: Session, study_id: int, user_id: int) -> Study:
+    s = db.get(Study, study_id)
+    if s is None or db.get(StudyMember, (study_id, user_id)) is None:
+        raise AppError(404, "NOT_FOUND", "스터디를 찾을 수 없어요")
+    return s
+
+
+@router.post("/{study_id}/cheers", response_model=StudyOut)
+def cheer(study_id: int, body: CheerIn, user: CurrentUser, db: DB) -> StudyOut:
+    """오늘 알을 놓은 다른 멤버에게 응원 👏 (하루 한 번, 이미 했으면 그대로)"""
+    s = _require_member(db, study_id, user.id)
+    today = _today(user)
+    if body.to_user_id == user.id:
+        raise AppError(400, "CHEER_SELF", "나에게는 응원할 수 없어요")
+    if db.get(StudyMember, (study_id, body.to_user_id)) is None:
+        raise AppError(404, "NOT_FOUND", "스터디 멤버가 아니에요")
+    if db.get(Egg, (body.to_user_id, today)) is None:
+        raise AppError(409, "NOT_CERTIFIED", "오늘 알을 놓은 멤버에게 응원할 수 있어요")
+    key = (study_id, user.id, body.to_user_id, today)
+    if db.get(StudyCheer, key) is None:
+        db.add(
+            StudyCheer(
+                study_id=study_id,
+                from_user_id=user.id,
+                to_user_id=body.to_user_id,
+                local_date=today,
+            )
+        )
+        db.commit()
+    return to_out(db, s, user.id, today, with_members=True)
+
+
+@router.delete("/{study_id}/cheers/{to_user_id}", response_model=StudyOut)
+def cancel_cheer(study_id: int, to_user_id: int, user: CurrentUser, db: DB) -> StudyOut:
+    s = _require_member(db, study_id, user.id)
+    today = _today(user)
+    c = db.get(StudyCheer, (study_id, user.id, to_user_id, today))
+    if c:
+        db.delete(c)
+        db.commit()
+    return to_out(db, s, user.id, today, with_members=True)
